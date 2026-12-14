@@ -59,6 +59,6 @@ export const PRODUCTS: Product[] = [
     color: '#15803D',
     url: '/shell-agent',
     linkText: 'Get Shell Agent',
-    description: 'An assistant for your Linux terminal. Ask by typing or speaking; it proposes commands and file changes and runs them only after you approve.',
+    description: 'An AI assistant for your Linux terminal that also writes code. Ask by typing or speaking: it writes and fixes code across your project, runs commands and manages files, and changes nothing until you approve.',
   },
 ];
