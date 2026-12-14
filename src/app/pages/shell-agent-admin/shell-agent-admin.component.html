@@ -37,8 +37,11 @@
               <td>{{ a.last_seen_at ? (a.last_seen_at | date: 'short') : '–' }}</td>
               <td>{{ a.tokens }}</td>
               <td><a href="" (click)="$event.preventDefault(); showUser(a)">{{ a.requests }}</a></td>
-              <td>{{ !a.active ? 'disabled' : a.email && !a.email_verified ? 'not confirmed' : 'active' }}</td>
+              <td [class.wait]="status(a) === 'waiting for approval'">{{ status(a) }}</td>
               <td class="actions">
+                @if (!a.is_admin && !a.approved && a.email_verified && a.active) {
+                  <button type="button" (click)="approve(a, true)" [disabled]="busy()">Approve</button>
+                }
                 @if (!a.is_admin) {
                   @if (confirmToggle() === a.id) {
                     <button type="button" [class.danger]="a.active" (click)="toggle(a)">{{ a.active ? 'Yes, disable' : 'Yes, enable' }}</button>

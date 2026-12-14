@@ -36,3 +36,5 @@ tr.click:hover td, tr.selected td { background: color-mix(in srgb, var(--accent)
 .detail table { margin: 10px 0; }
 code, pre { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
 pre { white-space: pre-wrap; background: var(--bg); padding: 12px; border-radius: 10px; margin: 6px 0 0; }
+td.wait { color: #b45309; font-weight: 600; }
+@media (prefers-color-scheme: dark) { td.wait { color: #fbbf24; } }

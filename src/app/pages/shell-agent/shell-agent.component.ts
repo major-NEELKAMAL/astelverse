@@ -25,6 +25,7 @@ interface Account {
   created_at: string;
   last_used_at: string | null;
   token_created_at: string | null;
+  approved: boolean;
 }
 
 /**

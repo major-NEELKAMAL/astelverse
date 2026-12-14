@@ -5,6 +5,7 @@ export interface Product {
   mark: string;
   /** Brand colour for the badge, link and hover border. */
   color: string;
+  /** A full https:// address opens in a new tab; a path like /shell-agent stays on this site. */
   url: string;
   /** Link text at the bottom of the card. */
   linkText: string;
@@ -12,6 +13,14 @@ export interface Product {
 }
 
 export const PRODUCTS: Product[] = [
+  {
+    name: 'Shell Agent',
+    mark: 'S',
+    color: '#15803D',
+    url: '/shell-agent',
+    linkText: 'Get Shell Agent',
+    description: 'An assistant for your Linux terminal. Ask by typing or speaking; it proposes commands and file changes and runs them only after you approve.',
+  },
   {
     name: 'Risegap',
     mark: 'R',

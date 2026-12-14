@@ -5,12 +5,15 @@
 
 <section class="products wrap" aria-label="Our products">
   @for (p of products; track p.name) {
-    <a class="card" [style.--card]="p.color" [href]="p.url" target="_blank" rel="noopener">
-      <div class="mark">{{ p.mark }}</div>
-      <h2>{{ p.name }}</h2>
-      <p>{{ p.description }}</p>
-      <span class="visit">{{ p.linkText }}</span>
-    </a>
+    @if (p.url.startsWith('/')) {
+      <a class="card" [style.--card]="p.color" [routerLink]="p.url">
+        <ng-container *ngTemplateOutlet="body; context: { $implicit: p }" />
+      </a>
+    } @else {
+      <a class="card" [style.--card]="p.color" [href]="p.url" target="_blank" rel="noopener">
+        <ng-container *ngTemplateOutlet="body; context: { $implicit: p }" />
+      </a>
+    }
   }
 </section>
 
@@ -19,3 +22,10 @@
   <p>Astelverse is in the final stage of incorporation in India, under the proposed name Astelverse Private Limited. Company registration is currently in process. The name comes from "astel" (star) and "verse" (universe): many products under one sky.</p>
   <p>Contact: <a href="mailto:contact@astelverse.com">contact&#64;astelverse.com</a></p>
 </section>
+
+<ng-template #body let-p>
+  <div class="mark">{{ p.mark }}</div>
+  <h2>{{ p.name }}</h2>
+  <p>{{ p.description }}</p>
+  <span class="visit">{{ p.linkText }}</span>
+</ng-template>

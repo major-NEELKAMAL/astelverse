@@ -10,7 +10,7 @@ const SESSION_KEY = 'shellAgentAdminSession';
 interface Overview { [k: string]: number; }
 interface AccountRow {
   id: number; email: string | null; username: string; display_name: string; email_verified: number;
-  is_admin: number; active: number; created_at: string; last_seen_at: string | null;
+  is_admin: number; active: number; approved: number; created_at: string; last_seen_at: string | null;
   tokens: number; requests: number; last_request_at: string | null;
 }
 interface RequestRow {
@@ -46,7 +46,7 @@ export class ShellAgentAdminComponent implements OnInit {
   password = '';
 
   readonly stats: [string, string][] = [
-    ['users', 'Users'], ['verified', 'Email confirmed'], ['new_7d', 'New (7 days)'], ['active_7d', 'Active (7 days)'],
+    ['waiting', 'Waiting for approval'], ['users', 'Users'], ['verified', 'Email confirmed'], ['new_7d', 'New (7 days)'], ['active_7d', 'Active (7 days)'],
     ['tokens', 'Tokens'], ['requests_24h', 'Requests (24 h)'], ['requests_7d', 'Requests (7 days)'],
     ['requests_total', 'Requests (all)'], ['commands_run', 'Commands run'], ['commands_blocked', 'Commands blocked'],
   ];
@@ -114,6 +114,20 @@ export class ShellAgentAdminComponent implements OnInit {
 
   async run2() {
     await this.run(() => this.load());
+  }
+
+  async approve(a: AccountRow, approved: boolean) {
+    await this.run(async () => {
+      await this.call('POST', `/v1/admin/accounts/${a.id}/approve`, { approved });
+      await this.load();
+    });
+  }
+
+  status(a: AccountRow): string {
+    if (!a.active) return 'disabled';
+    if (a.email && !a.email_verified) return 'email not confirmed';
+    if (!a.approved) return 'waiting for approval';
+    return 'active';
   }
 
   args(json: string | null): string {

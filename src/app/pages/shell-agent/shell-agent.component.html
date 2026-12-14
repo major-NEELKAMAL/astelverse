@@ -89,6 +89,11 @@
               </div>
               <button type="button" class="ghost" (click)="signout()">Sign out</button>
             </div>
+            @if (!a.approved) {
+              <p class="pending" role="status"><strong>Waiting for approval.</strong> An administrator checks every new
+                account. You can create a token now; it starts working in the terminal once your account is approved.
+                We'll email you.</p>
+            }
 
             @if (newToken(); as t) {
               <div class="token">
