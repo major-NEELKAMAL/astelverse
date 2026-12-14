@@ -1,0 +1,102 @@
+<section class="wrap page">
+  <h1>Shell Agent <span>admin</span></h1>
+
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
+  @if (!signedIn()) {
+    <form class="card signin" (ngSubmit)="signin()">
+      <h3>Administrator sign-in</h3>
+      <label>Email <input name="email" type="email" [(ngModel)]="email" required autocomplete="username"></label>
+      <label>Password <input name="password" type="password" [(ngModel)]="password" required autocomplete="current-password"></label>
+      <button type="submit" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
+    </form>
+  } @else {
+    <div class="bar">
+      <button type="button" class="ghost" (click)="run2()" [disabled]="busy()">{{ busy() ? 'Loading…' : 'Refresh' }}</button>
+      <button type="button" class="ghost" (click)="signout()">Sign out</button>
+    </div>
+
+    @if (overview(); as o) {
+      <div class="stats">
+        @for (s of stats; track s[0]) {
+          <div class="stat"><strong>{{ o[s[0]] | number }}</strong><span>{{ s[1] }}</span></div>
+        }
+      </div>
+    }
+
+    <h2>Accounts</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Email</th><th>Name</th><th>Joined</th><th>Last used</th><th>Tokens</th><th>Requests</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          @for (a of accounts(); track a.id) {
+            <tr [class.off]="!a.active">
+              <td>{{ a.email || a.username }} @if (a.is_admin) { <span class="tag">admin</span> }</td>
+              <td>{{ a.display_name }}</td>
+              <td>{{ a.created_at | date: 'mediumDate' }}</td>
+              <td>{{ a.last_seen_at ? (a.last_seen_at | date: 'short') : '–' }}</td>
+              <td>{{ a.tokens }}</td>
+              <td><a href="" (click)="$event.preventDefault(); showUser(a)">{{ a.requests }}</a></td>
+              <td>{{ !a.active ? 'disabled' : a.email && !a.email_verified ? 'not confirmed' : 'active' }}</td>
+              <td class="actions">
+                @if (!a.is_admin) {
+                  @if (confirmToggle() === a.id) {
+                    <button type="button" [class.danger]="a.active" (click)="toggle(a)">{{ a.active ? 'Yes, disable' : 'Yes, enable' }}</button>
+                    <button type="button" class="ghost" (click)="confirmToggle.set(null)">Cancel</button>
+                  } @else {
+                    <button type="button" class="ghost" (click)="toggle(a)">{{ a.active ? 'Disable' : 'Enable' }}</button>
+                  }
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <h2>
+      Requests
+      @if (filterUser(); as u) {
+        <span class="hint">from {{ u.email || u.username }} · <a href="" (click)="$event.preventDefault(); showUser(null)">show everyone</a></span>
+      } @else { <span class="hint">latest 100</span> }
+    </h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>When</th><th>User</th><th>Request</th><th>Status</th><th>Commands</th><th>Model</th></tr></thead>
+        <tbody>
+          @for (r of requests(); track r.id) {
+            <tr class="click" [class.selected]="detail()?.id === r.id" (click)="open(r)">
+              <td>{{ r.created_at | date: 'short' }}</td>
+              <td>{{ r.user || '–' }}</td>
+              <td class="text">{{ r.text }}</td>
+              <td>{{ r.status }}</td>
+              <td>{{ r.commands_run }}</td>
+              <td>{{ r.provider || '–' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="hint">No requests yet.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (detail(); as d) {
+      <div class="card detail">
+        <div class="bar"><h3>Request #{{ d.id }}</h3><button type="button" class="ghost" (click)="detail.set(null)">Close</button></div>
+        <p class="hint">{{ d.created_at | date: 'medium' }} · {{ d.status }} · {{ d.steps }} steps</p>
+        <p><strong>Asked:</strong> {{ d.text }}</p>
+        @if (d.tool_calls?.length) {
+          <table>
+            <thead><tr><th>Tool</th><th>What</th><th>Risk</th><th>Result</th></tr></thead>
+            <tbody>
+              @for (t of d.tool_calls; track $index) {
+                <tr><td>{{ t.tool }}</td><td><code>{{ args(t.args) }}</code></td><td>{{ t.risk || '–' }}</td><td>{{ t.status }}</td></tr>
+              }
+            </tbody>
+          </table>
+        }
+        @if (d.answer) { <p><strong>Answer:</strong></p><pre>{{ d.answer }}</pre> }
+      </div>
+    }
+  }
+</section>

@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /shell-agent/admin
 
 Sitemap: https://www.astelverse.com/sitemap.xml
