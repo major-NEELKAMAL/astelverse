@@ -1,0 +1,129 @@
+<section class="hero wrap">
+  <h1>Shell <span>Agent</span></h1>
+  <p>A terminal assistant. Type or speak what you want; it works out the commands and code
+    changes, and runs them on your machine only after you approve them.</p>
+</section>
+
+<section class="steps wrap">
+  <div class="step">
+    <h2><span class="num">1</span> Install</h2>
+    <p>On Linux or macOS, in a terminal (no root needed):</p>
+    <div class="cmd">
+      <code>{{ install }}</code>
+      <button type="button" class="ghost" (click)="copy(install, 'install')">{{ copied() === 'install' ? 'Copied' : 'Copy' }}</button>
+    </div>
+    <p class="hint">It shows what it will install and asks before each part.</p>
+  </div>
+
+  <div class="step">
+    <h2><span class="num">2</span> Get your token</h2>
+
+    <div class="card">
+      @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+      @if (notice()) { <p class="notice">{{ notice() }}</p> }
+
+      @switch (view()) {
+        @case ('signin') {
+          <form (ngSubmit)="signin()">
+            <h3>Sign in</h3>
+            <label>Email <input name="email" type="email" [(ngModel)]="email" required autocomplete="email"></label>
+            <label>Password <input name="password" type="password" [(ngModel)]="password" required autocomplete="current-password"></label>
+            <button type="submit" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
+            <p class="links">
+              <a href="" (click)="$event.preventDefault(); go('forgot')">Forgot password?</a>
+              · New here? <a href="" (click)="$event.preventDefault(); go('signup')">Create an account</a>
+            </p>
+          </form>
+        }
+        @case ('signup') {
+          <form (ngSubmit)="signup()">
+            <h3>Create an account</h3>
+            <label>Name <input name="name" [(ngModel)]="name" autocomplete="name"></label>
+            <label>Email <input name="email" type="email" [(ngModel)]="email" required autocomplete="email"></label>
+            <label>Password <span class="hint">(at least 8 characters)</span>
+              <input name="password" type="password" [(ngModel)]="password" required minlength="8" autocomplete="new-password"></label>
+            <button type="submit" [disabled]="busy()">{{ busy() ? 'Sending code…' : 'Create account' }}</button>
+            <p class="links">Have an account? <a href="" (click)="$event.preventDefault(); go('signin')">Sign in</a></p>
+          </form>
+        }
+        @case ('verify') {
+          <form (ngSubmit)="verify()">
+            <h3>Confirm your email</h3>
+            <label>6-digit code from the email
+              <input name="code" class="code" [(ngModel)]="code" required inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+            <button type="submit" [disabled]="busy()">{{ busy() ? 'Checking…' : 'Confirm' }}</button>
+            <p class="links">
+              No email? Check spam, or <a href="" (click)="$event.preventDefault(); resend()">send a new code</a>
+              · <a href="" (click)="$event.preventDefault(); go('signin')">Back to sign in</a>
+            </p>
+          </form>
+        }
+        @case ('forgot') {
+          <form (ngSubmit)="forgot()">
+            <h3>Reset your password</h3>
+            <label>Email <input name="email" type="email" [(ngModel)]="email" required autocomplete="email"></label>
+            <button type="submit" [disabled]="busy()">{{ busy() ? 'Sending code…' : 'Send reset code' }}</button>
+            <p class="links"><a href="" (click)="$event.preventDefault(); go('signin')">Back to sign in</a></p>
+          </form>
+        }
+        @case ('reset') {
+          <form (ngSubmit)="reset()">
+            <h3>Choose a new password</h3>
+            <label>6-digit code from the email
+              <input name="code" class="code" [(ngModel)]="code" required inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+            <label>New password <span class="hint">(at least 8 characters)</span>
+              <input name="password" type="password" [(ngModel)]="password" required minlength="8" autocomplete="new-password"></label>
+            <button type="submit" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Save new password' }}</button>
+            <p class="links">
+              <a href="" (click)="$event.preventDefault(); forgot()">Send a new code</a>
+              · <a href="" (click)="$event.preventDefault(); go('signin')">Back to sign in</a>
+            </p>
+          </form>
+        }
+        @case ('account') {
+          @if (account(); as a) {
+            <div class="who">
+              <div>
+                <strong>{{ a.name || a.email }}</strong>
+                @if (a.name) { <span class="hint">{{ a.email }}</span> }
+              </div>
+              <button type="button" class="ghost" (click)="signout()">Sign out</button>
+            </div>
+
+            @if (token()) {
+              <div class="token">
+                <p><strong>Your token</strong>: copy it now, it is shown only once.</p>
+                <div class="cmd">
+                  <code>{{ token() }}</code>
+                  <button type="button" class="ghost" (click)="copy(token(), 'token')">{{ copied() === 'token' ? 'Copied' : 'Copy' }}</button>
+                </div>
+                <p class="hint">Paste it when <code>shell-agent</code> asks. Keep it private, like a password.</p>
+              </div>
+            } @else {
+              @if (a.token_created_at) {
+                <p>You created a token on {{ a.token_created_at | date: 'medium' }}@if (a.last_used_at) {; last used {{ a.last_used_at | date: 'medium' }}}.</p>
+              } @else {
+                <p>You don't have a token yet.</p>
+              }
+              @if (confirmReplace()) {
+                <p class="notice">A new token replaces the old one: the terminal app using it will ask you to sign in again.</p>
+              }
+              <button type="button" [disabled]="busy()" (click)="createToken()">
+                {{ busy() ? 'Creating…' : confirmReplace() ? 'Yes, create a new token' : a.token_created_at ? 'Create a new token' : 'Create token' }}
+              </button>
+              @if (confirmReplace()) {
+                <button type="button" class="ghost" (click)="confirmReplace.set(false)">Cancel</button>
+              }
+            }
+          }
+        }
+      }
+    </div>
+  </div>
+
+  <div class="step">
+    <h2><span class="num">3</span> Start</h2>
+    <div class="cmd"><code>shell-agent</code></div>
+    <p class="hint">On first start it asks for your token. Changing files and running commands always ask you first.</p>
+  </div>
+</section>
