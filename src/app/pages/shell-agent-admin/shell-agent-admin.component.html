@@ -24,6 +24,60 @@
       </div>
     }
 
+    <h2>Versions <span class="hint">the API tells older terminal apps to update</span></h2>
+    <div class="latest">
+      @for (c of components; track c) {
+        <div class="stat"><strong>{{ latest(c)?.version || '–' }}</strong><span>Latest {{ c }}</span></div>
+      }
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Part</th><th>Version</th><th>What's new</th><th>Added</th><th></th></tr></thead>
+        <tbody>
+          @for (v of versions(); track v.id) {
+            <tr>
+              <td>{{ v.component }} @if (latest(v.component)?.id === v.id) { <span class="tag">latest</span> }</td>
+              <td><code>{{ v.version }}</code></td>
+              <td class="notes">{{ v.notes }}</td>
+              <td>{{ v.created_at | date: 'mediumDate' }}</td>
+              <td class="actions">
+                @if (confirmDeleteVersion() === v.id) {
+                  <button type="button" class="danger" (click)="deleteVersion(v)">Yes, delete</button>
+                  <button type="button" class="ghost" (click)="confirmDeleteVersion.set(null)">Cancel</button>
+                } @else {
+                  <button type="button" class="ghost" (click)="editVersion(v)">Edit</button>
+                  <button type="button" class="ghost" (click)="deleteVersion(v)">Delete</button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="hint">No versions yet.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (editing() === null) {
+      <button type="button" class="add" (click)="newVersion()">Add a version</button>
+    } @else {
+      <form class="card vform" (ngSubmit)="saveVersion()">
+        <h3>{{ editing() ? 'Edit version' : 'Add a version' }}</h3>
+        <div class="row">
+          <label>Part
+            <select name="component" [(ngModel)]="vForm.component">
+              @for (c of components; track c) { <option [value]="c">{{ c }}</option> }
+            </select>
+          </label>
+          <label>Version <input name="version" [(ngModel)]="vForm.version" placeholder="0.3.4" required pattern="\d+(\.\d+){0,3}"></label>
+        </div>
+        <label>What's new <span class="hint">(one point per line; terminal users see this when they update)</span>
+          <textarea name="notes" rows="4" [(ngModel)]="vForm.notes"></textarea></label>
+        <div>
+          <button type="submit" [disabled]="busy()">Save</button>
+          <button type="button" class="ghost" (click)="editing.set(null)">Cancel</button>
+        </div>
+      </form>
+    }
+
     <h2>Accounts</h2>
     <div class="scroll">
       <table>

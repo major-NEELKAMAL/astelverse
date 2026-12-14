@@ -38,3 +38,9 @@ code, pre { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
 pre { white-space: pre-wrap; background: var(--bg); padding: 12px; border-radius: 10px; margin: 6px 0 0; }
 td.wait { color: #b45309; font-weight: 600; }
 @media (prefers-color-scheme: dark) { td.wait { color: #fbbf24; } }
+.latest { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+td.notes { white-space: pre-line; max-width: 420px; color: var(--muted); }
+button.add { margin-top: 12px; }
+.vform { display: grid; gap: 12px; margin-top: 12px; max-width: 640px; }
+.vform .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+select, textarea { font: inherit; font-weight: normal; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }

@@ -13,6 +13,7 @@ interface AccountRow {
   is_admin: number; active: number; approved: number; created_at: string; last_seen_at: string | null;
   tokens: number; requests: number; last_request_at: string | null;
 }
+interface VersionRow { id: number; component: string; version: string; notes: string | null; created_at: string; updated_at: string; }
 interface RequestRow {
   id: number; created_at: string; user_id: number | null; user: string | null; text: string;
   status: string; steps: number; provider: string | null; client_os: string | null; commands_run: number;
@@ -41,6 +42,11 @@ export class ShellAgentAdminComponent implements OnInit {
   filterUser = signal<AccountRow | null>(null);
   detail = signal<any>(null);
   confirmToggle = signal<number | null>(null);
+  versions = signal<VersionRow[]>([]);
+  editing = signal<number | null>(null);          // version row being edited (0 = new)
+  confirmDeleteVersion = signal<number | null>(null);
+  vForm = { component: 'terminal', version: '', notes: '' };
+  readonly components = ['terminal', 'api', 'website'];
 
   email = '';
   password = '';
@@ -80,6 +86,7 @@ export class ShellAgentAdminComponent implements OnInit {
     ]);
     this.overview.set(o);
     this.accounts.set(a.accounts);
+    this.versions.set((await this.call<{ versions: VersionRow[] }>('GET', '/v1/admin/versions')).versions);
     await this.loadRequests();
     this.signedIn.set(true);
   }
@@ -114,6 +121,44 @@ export class ShellAgentAdminComponent implements OnInit {
 
   async run2() {
     await this.run(() => this.load());
+  }
+
+  latest(component: string): VersionRow | undefined {
+    return this.versions().find(v => v.component === component);   // the list comes newest first
+  }
+
+  newVersion() {
+    this.vForm = { component: 'terminal', version: '', notes: '' };
+    this.editing.set(0);
+    this.confirmDeleteVersion.set(null);
+  }
+
+  editVersion(v: VersionRow) {
+    this.vForm = { component: v.component, version: v.version, notes: v.notes || '' };
+    this.editing.set(v.id);
+    this.confirmDeleteVersion.set(null);
+  }
+
+  async saveVersion() {
+    const id = this.editing();
+    await this.run(async () => {
+      if (id) await this.call('PUT', `/v1/admin/versions/${id}`, this.vForm);
+      else await this.call('POST', '/v1/admin/versions', this.vForm);
+      this.editing.set(null);
+      this.versions.set((await this.call<{ versions: VersionRow[] }>('GET', '/v1/admin/versions')).versions);
+    });
+  }
+
+  async deleteVersion(v: VersionRow) {
+    if (this.confirmDeleteVersion() !== v.id) {
+      this.confirmDeleteVersion.set(v.id);
+      return;
+    }
+    await this.run(async () => {
+      await this.call('DELETE', `/v1/admin/versions/${v.id}`);
+      this.confirmDeleteVersion.set(null);
+      this.versions.set((await this.call<{ versions: VersionRow[] }>('GET', '/v1/admin/versions')).versions);
+    });
   }
 
   async approve(a: AccountRow, approved: boolean) {
@@ -161,7 +206,7 @@ export class ShellAgentAdminComponent implements OnInit {
     return 'Something went wrong. Please try again.';
   }
 
-  private call<T = any>(method: 'GET' | 'POST', path: string, body?: object): Promise<T> {
+  private call<T = any>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: object): Promise<T> {
     const session = localStorage.getItem(SESSION_KEY);
     const headers: Record<string, string> = session ? { Authorization: `Bearer ${session}` } : {};
     return firstValueFrom(this.http.request<T>(method, API + path, { body, headers }));
