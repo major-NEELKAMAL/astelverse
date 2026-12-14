@@ -14,12 +14,12 @@ export interface Product {
 
 export const PRODUCTS: Product[] = [
   {
-    name: 'Shell Agent',
-    mark: 'S',
-    color: '#15803D',
-    url: '/shell-agent',
-    linkText: 'Get Shell Agent',
-    description: 'An assistant for your Linux terminal. Ask by typing or speaking; it proposes commands and file changes and runs them only after you approve.',
+    name: 'Royawl',
+    mark: 'R',
+    color: '#6366F1',
+    url: 'https://www.royawl.com',
+    linkText: 'royawl.com',
+    description: 'A private social network for distinguished people, plus Royawl Proxy VPN for secure, no-logs browsing.',
   },
   {
     name: 'Risegap',
@@ -30,12 +30,12 @@ export const PRODUCTS: Product[] = [
     description: 'Jobs for career returners. People who took a career break meet employers who value their experience.',
   },
   {
-    name: 'Royawl',
-    mark: 'R',
-    color: '#6366F1',
-    url: 'https://www.royawl.com',
-    linkText: 'royawl.com',
-    description: 'A private social network for distinguished people, plus Royawl Proxy VPN for secure, no-logs browsing.',
+    name: 'Jagruk Janta',
+    mark: 'J',
+    color: '#7B2FF7',
+    url: 'https://www.jagrukjanta.com',
+    linkText: 'jagrukjanta.com',
+    description: 'Citizens report civic problems like potholes, garbage and water logging, vote on them and track them until they are fixed, with quick medical help in an emergency.',
   },
   {
     name: 'Doc Tools',
@@ -54,11 +54,11 @@ export const PRODUCTS: Product[] = [
     description: "Coming soon. Mechanic-reviewed car care guides for your exact model, with a route to a verified mechanic when a job isn't right for home.",
   },
   {
-    name: 'Jagruk Janta',
-    mark: 'J',
-    color: '#7B2FF7',
-    url: 'https://www.jagrukjanta.com',
-    linkText: 'jagrukjanta.com',
-    description: 'Citizens report civic problems like potholes, garbage and water logging, vote on them and track them until they are fixed, with quick medical help in an emergency.',
+    name: 'Shell Agent',
+    mark: 'S',
+    color: '#15803D',
+    url: '/shell-agent',
+    linkText: 'Get Shell Agent',
+    description: 'An assistant for your Linux terminal. Ask by typing or speaking; it proposes commands and file changes and runs them only after you approve.',
   },
 ];
