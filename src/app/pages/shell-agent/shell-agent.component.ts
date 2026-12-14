@@ -11,6 +11,14 @@ const INSTALL = 'curl -fsSL https://raw.githubusercontent.com/major-NEELKAMAL/sh
 
 type View = 'signin' | 'signup' | 'verify' | 'forgot' | 'reset' | 'account';
 
+interface AgentToken {
+  id: number;
+  name: string;
+  hint: string | null;
+  created_at: string;
+  last_used_at: string | null;
+}
+
 interface Account {
   email: string;
   name: string;
@@ -40,8 +48,11 @@ export class ShellAgentComponent implements OnInit {
   error = signal('');
   notice = signal('');
   account = signal<Account | null>(null);
-  token = signal('');           // shown once, right after it is created
-  confirmReplace = signal(false);
+  tokens = signal<AgentToken[]>([]);
+  maxTokens = signal(10);
+  newToken = signal<(AgentToken & { token: string }) | null>(null);  // shown once, right after it is created
+  confirmDelete = signal<number | null>(null);
+  tokenName = '';
   copied = signal('');
 
   email = '';
@@ -54,6 +65,7 @@ export class ShellAgentComponent implements OnInit {
       try {
         this.account.set(await this.call<Account>('GET', '/v1/account'));
         this.view.set('account');
+        await this.loadTokens();
       } catch {
         localStorage.removeItem(SESSION_KEY);
       }
@@ -78,7 +90,7 @@ export class ShellAgentComponent implements OnInit {
   }
 
   async verify() {
-    await this.run(async () => this.signedIn(
+    await this.run(async () => await this.signedIn(
       await this.call('POST', '/v1/auth/verify', { email: this.email, code: this.code })));
   }
 
@@ -92,7 +104,7 @@ export class ShellAgentComponent implements OnInit {
   async signin() {
     await this.run(async () => {
       try {
-        this.signedIn(await this.call('POST', '/v1/auth/login', { email: this.email, password: this.password }));
+        await this.signedIn(await this.call('POST', '/v1/auth/login', { email: this.email, password: this.password }));
       } catch (e) {
         if (e instanceof HttpErrorResponse && e.status === 403) {   // email not confirmed yet
           this.go('verify');
@@ -113,20 +125,34 @@ export class ShellAgentComponent implements OnInit {
   }
 
   async reset() {
-    await this.run(async () => this.signedIn(await this.call('POST', '/v1/auth/reset',
+    await this.run(async () => await this.signedIn(await this.call('POST', '/v1/auth/reset',
       { email: this.email, code: this.code, password: this.password })));
   }
 
+  async loadTokens() {
+    const r = await this.call<{ tokens: AgentToken[]; max: number }>('GET', '/v1/account/tokens');
+    this.tokens.set(r.tokens);
+    this.maxTokens.set(r.max);
+  }
+
   async createToken() {
-    if (this.account()?.token_created_at && !this.confirmReplace()) {
-      this.confirmReplace.set(true);
+    await this.run(async () => {
+      this.newToken.set(await this.call('POST', '/v1/account/tokens', { name: this.tokenName }));
+      this.tokenName = '';
+      await this.loadTokens();
+    });
+  }
+
+  async deleteToken(t: AgentToken) {
+    if (this.confirmDelete() !== t.id) {
+      this.confirmDelete.set(t.id);
       return;
     }
     await this.run(async () => {
-      const r = await this.call<{ token: string }>('POST', '/v1/account/token');
-      this.token.set(r.token);
-      this.confirmReplace.set(false);
-      this.account.set(await this.call<Account>('GET', '/v1/account'));
+      await this.call('DELETE', `/v1/account/tokens/${t.id}`);
+      this.confirmDelete.set(null);
+      if (this.newToken()?.id === t.id) this.newToken.set(null);
+      await this.loadTokens();
     });
   }
 
@@ -134,7 +160,8 @@ export class ShellAgentComponent implements OnInit {
     try { await this.call('POST', '/v1/auth/logout'); } catch { /* signed out locally anyway */ }
     localStorage.removeItem(SESSION_KEY);
     this.account.set(null);
-    this.token.set('');
+    this.tokens.set([]);
+    this.newToken.set(null);
     this.password = '';
     this.go('signin');
   }
@@ -145,11 +172,12 @@ export class ShellAgentComponent implements OnInit {
     setTimeout(() => this.copied.set(''), 2000);
   }
 
-  private signedIn(r: any) {
+  private async signedIn(r: any) {
     localStorage.setItem(SESSION_KEY, r.session);
     this.account.set(r.account);
     this.password = '';
     this.go('account');
+    await this.loadTokens();
   }
 
   private async run(fn: () => Promise<void>) {
@@ -179,7 +207,7 @@ export class ShellAgentComponent implements OnInit {
     return 'Something went wrong. Please try again.';
   }
 
-  private call<T = any>(method: 'GET' | 'POST', path: string, body?: object): Promise<T> {
+  private call<T = any>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: object): Promise<T> {
     const session = localStorage.getItem(SESSION_KEY);
     const headers: Record<string, string> = session ? { Authorization: `Bearer ${session}` } : {};
     return firstValueFrom(this.http.request<T>(method, API + path, { body, headers }));

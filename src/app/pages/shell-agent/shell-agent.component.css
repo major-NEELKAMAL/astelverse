@@ -35,3 +35,14 @@ button + button { margin-left: 8px; }
 .who div { display: grid; }
 .token { display: grid; gap: 10px; }
 .token p { margin: 0; }
+
+.tokens { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0 18px; }
+.tokens th { text-align: left; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.tokens td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tokens code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.tokens .actions { text-align: right; white-space: nowrap; }
+.tokens .warn td { color: var(--muted); font-size: 13px; border-bottom: 1px solid var(--line); }
+button.danger { background: #b42318; border-color: #b42318; color: #fff; padding: 6px 12px; font-size: 14px; }
+.new-token { grid-template-columns: 1fr auto; align-items: end; max-width: 520px; }
+.token { margin-bottom: 20px; padding: 14px; border: 1px solid var(--accent); border-radius: 12px; }
+@media (max-width: 640px) { .tokens th:nth-child(3), .tokens td:nth-child(3) { display: none; } .new-token { grid-template-columns: 1fr; } }

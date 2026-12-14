@@ -90,30 +90,58 @@
               <button type="button" class="ghost" (click)="signout()">Sign out</button>
             </div>
 
-            @if (token()) {
+            @if (newToken(); as t) {
               <div class="token">
-                <p><strong>Your token</strong>: copy it now, it is shown only once.</p>
+                <p><strong>{{ t.name }}</strong>: copy it now. For your safety it is shown only once.</p>
                 <div class="cmd">
-                  <code>{{ token() }}</code>
-                  <button type="button" class="ghost" (click)="copy(token(), 'token')">{{ copied() === 'token' ? 'Copied' : 'Copy' }}</button>
+                  <code>{{ t.token }}</code>
+                  <button type="button" class="ghost" (click)="copy(t.token, 'token')">{{ copied() === 'token' ? 'Copied' : 'Copy' }}</button>
                 </div>
                 <p class="hint">Paste it when <code>shell-agent</code> asks. Keep it private, like a password.</p>
+                <button type="button" class="ghost" (click)="newToken.set(null)">Done, I copied it</button>
               </div>
+            }
+
+            <h3>Your tokens</h3>
+            <p class="hint">One token per computer. Tokens are stored only as a fingerprint, so they can't be
+              shown again: if you lost one, delete it and create a new one.</p>
+            @if (tokens().length) {
+              <table class="tokens">
+                <thead><tr><th>Name</th><th>Token</th><th>Created</th><th>Last used</th><th></th></tr></thead>
+                <tbody>
+                  @for (t of tokens(); track t.id) {
+                    <tr>
+                      <td>{{ t.name }}</td>
+                      <td><code>{{ t.hint || 'sa_…' }}</code></td>
+                      <td>{{ t.created_at | date: 'mediumDate' }}</td>
+                      <td>{{ t.last_used_at ? (t.last_used_at | date: 'medium') : 'never' }}</td>
+                      <td class="actions">
+                        @if (confirmDelete() === t.id) {
+                          <button type="button" class="danger" [disabled]="busy()" (click)="deleteToken(t)">Delete</button>
+                          <button type="button" class="ghost" (click)="confirmDelete.set(null)">Keep</button>
+                        } @else {
+                          <button type="button" class="ghost" (click)="deleteToken(t)">Delete</button>
+                        }
+                      </td>
+                    </tr>
+                    @if (confirmDelete() === t.id) {
+                      <tr class="warn"><td colspan="5">The computer using “{{ t.name }}” will be signed out.</td></tr>
+                    }
+                  }
+                </tbody>
+              </table>
             } @else {
-              @if (a.token_created_at) {
-                <p>You created a token on {{ a.token_created_at | date: 'medium' }}@if (a.last_used_at) {; last used {{ a.last_used_at | date: 'medium' }}}.</p>
-              } @else {
-                <p>You don't have a token yet.</p>
-              }
-              @if (confirmReplace()) {
-                <p class="notice">A new token replaces the old one: the terminal app using it will ask you to sign in again.</p>
-              }
-              <button type="button" [disabled]="busy()" (click)="createToken()">
-                {{ busy() ? 'Creating…' : confirmReplace() ? 'Yes, create a new token' : a.token_created_at ? 'Create a new token' : 'Create token' }}
-              </button>
-              @if (confirmReplace()) {
-                <button type="button" class="ghost" (click)="confirmReplace.set(false)">Cancel</button>
-              }
+              <p>You don't have a token yet.</p>
+            }
+
+            @if (tokens().length < maxTokens()) {
+              <form class="new-token" (ngSubmit)="createToken()">
+                <label>Name <span class="hint">(e.g. Laptop, optional)</span>
+                  <input name="tokenName" [(ngModel)]="tokenName" maxlength="64"></label>
+                <button type="submit" [disabled]="busy()">{{ busy() ? 'Creating…' : 'Create token' }}</button>
+              </form>
+            } @else {
+              <p class="hint">You have the maximum of {{ maxTokens() }} tokens. Delete one to create another.</p>
             }
           }
         }
