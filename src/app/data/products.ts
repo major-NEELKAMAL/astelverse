@@ -14,6 +14,14 @@ export interface Product {
 
 export const PRODUCTS: Product[] = [
   {
+    name: 'Shell Agent',
+    icon: 'terminal',
+    color: '#15803D',
+    url: '/shell-agent',
+    linkText: 'Get Shell Agent',
+    description: 'An AI assistant for your Linux terminal that also writes code. Ask by typing or speaking: it writes and fixes code across your project, runs commands and manages files, and changes nothing until you approve.',
+  },
+  {
     name: 'Royawl',
     icon: 'crown',
     color: '#6366F1',
@@ -28,14 +36,6 @@ export const PRODUCTS: Product[] = [
     url: 'https://www.risegap.com',
     linkText: 'risegap.com',
     description: 'Jobs for career returners. People who took a career break meet employers who value their experience.',
-  },
-  {
-    name: 'Jagruk Janta',
-    icon: 'megaphone',
-    color: '#7B2FF7',
-    url: 'https://www.jagrukjanta.com',
-    linkText: 'jagrukjanta.com',
-    description: 'Citizens report civic problems like potholes, garbage and water logging, vote on them and track them until they are fixed, with quick medical help in an emergency.',
   },
   {
     name: 'Image & Video Tools',
@@ -54,11 +54,11 @@ export const PRODUCTS: Product[] = [
     description: "Coming soon. Mechanic-reviewed car care guides for your exact model, with a route to a verified mechanic when a job isn't right for home.",
   },
   {
-    name: 'Shell Agent',
-    icon: 'terminal',
-    color: '#15803D',
-    url: '/shell-agent',
-    linkText: 'Get Shell Agent',
-    description: 'An AI assistant for your Linux terminal that also writes code. Ask by typing or speaking: it writes and fixes code across your project, runs commands and manages files, and changes nothing until you approve.',
+    name: 'Jagruk Janta',
+    icon: 'megaphone',
+    color: '#7B2FF7',
+    url: 'https://www.jagrukjanta.com',
+    linkText: 'jagrukjanta.com',
+    description: 'Citizens report civic problems like potholes, garbage and water logging, vote on them and track them until they are fixed, with quick medical help in an emergency.',
   },
 ];
