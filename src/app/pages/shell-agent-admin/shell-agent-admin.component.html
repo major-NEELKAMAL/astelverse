@@ -199,4 +199,7 @@
       </div>
     }
   }
+  @if (signedIn()) {
+    <p class="running hint">Running now: website <code>{{ websiteVersion }}</code> · API <code>{{ apiVersion() || '…' }}</code></p>
+  }
 </section>

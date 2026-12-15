@@ -3,6 +3,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { WEBSITE_VERSION } from '../../version';
 
 const API = location.hostname === 'localhost' ? 'http://127.0.0.1:8000' : 'https://api.astelverse.com';
 const SESSION_KEY = 'shellAgentAdminSession';
@@ -51,6 +52,8 @@ export class ShellAgentAdminComponent implements OnInit {
   detail = signal<any>(null);
   confirmToggle = signal<number | null>(null);
   versions = signal<VersionRow[]>([]);
+  readonly websiteVersion = WEBSITE_VERSION;
+  apiVersion = signal('');                         // what the running API reports
   configured = signal<ConfiguredModel[]>([]);
   models = signal<ModelRow[]>([]);
   modelDays = 30;
@@ -99,6 +102,8 @@ export class ShellAgentAdminComponent implements OnInit {
     this.accounts.set(a.accounts);
     this.versions.set((await this.call<{ versions: VersionRow[] }>('GET', '/v1/admin/versions')).versions);
     await this.loadModels();
+    this.call<{ version?: string }>('GET', '/health')
+      .then(h => this.apiVersion.set(h.version || 'older than 1.1.0'), () => this.apiVersion.set('?'));
     await this.loadRequests();
     this.signedIn.set(true);
   }
