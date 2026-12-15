@@ -38,12 +38,12 @@ export const PRODUCTS: Product[] = [
     description: 'Citizens report civic problems like potholes, garbage and water logging, vote on them and track them until they are fixed, with quick medical help in an emergency.',
   },
   {
-    name: 'Doc Tools',
-    mark: 'D',
+    name: 'Image & Video Tools',
+    mark: 'I',
     color: '#C2703D',
     url: 'https://www.image-picture.com',
     linkText: 'image-picture.com',
-    description: 'Crop, resize and watermark images and documents, turn them into a PDF, and compare text, all inside your browser.',
+    description: 'Free online tools for images, pictures and videos: crop, resize to 20 KB / 50 KB / 100 KB, watermark, convert, combine images or turn them into a PDF, and cut or merge videos. Plus text compare and developer tools.',
   },
   {
     name: 'Car AI Mechanic',
