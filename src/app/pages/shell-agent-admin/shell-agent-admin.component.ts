@@ -23,6 +23,10 @@ interface ModelRow {
   last_error_kind: string | null; last_error: string | null;
   limits: Record<string, string> | null; limits_at: string | null;
 }
+interface LogEvent { n: number; ts: string; session: string; event: string; [k: string]: any; }
+interface LogPage {
+  days: string[]; day: string; events: LogEvent[]; event_types: string[]; next_before: number | null; total: number;
+}
 interface RequestRow {
   id: number; created_at: string; user_id: number | null; user: string | null; text: string;
   status: string; steps: number; provider: string | null; client_os: string | null; commands_run: number;
@@ -57,6 +61,12 @@ export class ShellAgentAdminComponent implements OnInit {
   configured = signal<ConfiguredModel[]>([]);
   models = signal<ModelRow[]>([]);
   modelDays = 30;
+  logs = signal<LogEvent[]>([]);
+  logDays = signal<string[]>([]);
+  logTypes = signal<string[]>([]);
+  logMore = signal<number | null>(null);
+  logOpen = signal<number | null>(null);         // line number of the event shown in full
+  logFilter = { day: '', event: '', session: '', q: '' };
   editing = signal<number | null>(null);          // version row being edited (0 = new)
   confirmDeleteVersion = signal<number | null>(null);
   vForm = { component: 'terminal', version: '', notes: '' };
@@ -102,6 +112,7 @@ export class ShellAgentAdminComponent implements OnInit {
     this.accounts.set(a.accounts);
     this.versions.set((await this.call<{ versions: VersionRow[] }>('GET', '/v1/admin/versions')).versions);
     await this.loadModels();
+    await this.loadLogs();
     this.call<{ version?: string }>('GET', '/health')
       .then(h => this.apiVersion.set(h.version || 'older than 1.1.0'), () => this.apiVersion.set('?'));
     await this.loadRequests();
@@ -113,6 +124,64 @@ export class ShellAgentAdminComponent implements OnInit {
       'GET', `/v1/admin/models?days=${this.modelDays}`);
     this.configured.set(m.configured);
     this.models.set(m.models);
+  }
+
+  async loadLogs(older = false) {
+    const f = this.logFilter;
+    const p = new URLSearchParams({ day: f.day, event: f.event, session: f.session, q: f.q, limit: '100' });
+    if (older && this.logMore() !== null) p.set('before', String(this.logMore()));
+    const r = await this.call<LogPage>('GET', `/v1/admin/logs?${p}`);
+    this.logDays.set(r.days);
+    this.logTypes.set(r.event_types);
+    f.day = r.day;
+    this.logs.set(older ? [...this.logs(), ...r.events] : r.events);
+    this.logMore.set(r.next_before);
+  }
+
+  showLogs(older = false) {
+    return this.run(() => this.loadLogs(older));
+  }
+
+  async logsBy(session: string) {
+    this.logFilter.session = session;
+    await this.run(() => this.loadLogs());
+  }
+
+  isProblem(e: LogEvent): boolean {
+    return e.event === 'error' || e.event === 'safety_block' || (e.event === 'check' && e['kind'] !== 'retry');
+  }
+
+  /** One line about an event, for the table. */
+  summary(e: LogEvent): string {
+    const s = (v: any) => (v === undefined || v === null ? '' : typeof v === 'string' ? v : JSON.stringify(v));
+    switch (e.event) {
+      case 'session_start': return [e['provider'], e['model'], e['user'], e['context']?.os].filter(Boolean).join(' · ');
+      case 'user_message': return s(e['text']);
+      case 'llm_request': return `${s(e['provider'])} ${s(e['mode'])}, ${s(e['messages'] ?? e['items'])} messages`;
+      case 'llm_reply': {
+        const t = e['tokens'] || {};
+        const calls = (e['calls'] || []).map((c: any) => c.name || c.tool || c).join(', ');
+        return `${s(e['provider'])}: ${t.prompt ?? t.input ?? 0} in / ${t.output ?? 0} out` +
+          (e['seconds'] ? `, ${e['seconds']} s` : '') + (calls ? ` → ${calls}` : ` → ${s(e['answer']).slice(0, 120)}`);
+      }
+      case 'tool_step': return `${s(e['tool'])} ${s(e['args']?.command ?? e['args']?.path ?? e['args']?.pattern ?? '')}` +
+        (e['risk'] && e['risk'] !== 'normal' ? ` [${e['risk']}]` : '');
+      case 'tool_result': return [e['tool'], e['declined'] ? 'declined' : '', e['is_error'] ? 'error' : '',
+        e['chars'] !== undefined ? `${e['chars']} chars` : ''].filter(Boolean).join(' · ');
+      case 'answer': return s(e['text']);
+      case 'error': return s(e['message']);
+      case 'check': return `${s(e['kind'])}: ${s(e['detail'])}`;
+      case 'safety_block': return `${s(e['command'])} (${s(e['reason'])})`;
+      default: {
+        const { n, ts, session, event, ...rest } = e;
+        return JSON.stringify(rest).slice(0, 200);
+      }
+    }
+  }
+
+  full(e: LogEvent): string {
+    const { n, ...rest } = e;
+    return JSON.stringify(rest, null, 2);
   }
 
   /** "no_credits" -> "no credits" for the table. */

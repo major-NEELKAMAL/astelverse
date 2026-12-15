@@ -121,6 +121,52 @@
       </table>
     </div>
 
+    <h2>Logs <span class="hint">what the agent did, newest first (the server's agent log)</span></h2>
+    <form class="logbar" (ngSubmit)="showLogs()">
+      <label>Day
+        <select name="day" [(ngModel)]="logFilter.day" (change)="showLogs()">
+          @for (d of logDays(); track d) { <option [value]="d">{{ d }}</option> }
+        </select>
+      </label>
+      <label>Show
+        <select name="event" [(ngModel)]="logFilter.event" (change)="showLogs()">
+          <option value="">everything</option>
+          <option value="problems">problems only</option>
+          @for (t of logTypes(); track t) { <option [value]="t">{{ t }}</option> }
+        </select>
+      </label>
+      <label>Conversation <input name="session" [(ngModel)]="logFilter.session" placeholder="id"></label>
+      <label>Search <input name="q" [(ngModel)]="logFilter.q" placeholder="text"></label>
+      <button type="submit" [disabled]="busy()">Show</button>
+    </form>
+    <div class="scroll logs">
+      <table>
+        <thead><tr><th>Time</th><th>Conversation</th><th>Event</th><th>What</th></tr></thead>
+        <tbody>
+          @for (e of logs(); track e.n) {
+            <tr class="click" [class.problem]="isProblem(e)" [class.selected]="logOpen() === e.n"
+                (click)="logOpen.set(logOpen() === e.n ? null : e.n)">
+              <td class="nowrap">{{ e.ts.slice(11) }}</td>
+              <td><a href="" (click)="$event.preventDefault(); $event.stopPropagation(); logsBy(e.session)"><code>{{ e.session.slice(0, 8) }}</code></a></td>
+              <td class="nowrap">{{ e.event }}</td>
+              <td class="text">{{ summary(e) }}</td>
+            </tr>
+            @if (logOpen() === e.n) {
+              <tr><td colspan="4"><pre>{{ full(e) }}</pre></td></tr>
+            }
+          } @empty {
+            <tr><td colspan="4" class="hint">Nothing in the log for this choice.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (logMore() !== null) {
+      <button type="button" class="add ghost" (click)="showLogs(true)" [disabled]="busy()">Load older</button>
+    }
+    @if (logFilter.session) {
+      <button type="button" class="add ghost" (click)="logsBy('')">Show all conversations</button>
+    }
+
     <h2>Accounts</h2>
     <div class="scroll">
       <table>

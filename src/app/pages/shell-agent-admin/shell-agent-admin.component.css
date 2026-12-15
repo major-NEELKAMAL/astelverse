@@ -49,3 +49,10 @@ td.good { color: #15803d; font-weight: 600; }
 @media (prefers-color-scheme: dark) { td.bad { color: #fca5a5; } td.good { color: #86efac; } }
 .stat.off { opacity: .55; }
 .running { margin-top: 32px; text-align: center; }
+.logbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 10px; }
+.logbar label { font-size: 13px; }
+.logbar input, .logbar select { padding: 6px 10px; }
+.logs { max-height: 640px; overflow-y: auto; }
+td.nowrap { white-space: nowrap; }
+tr.problem td { color: #b42318; }
+@media (prefers-color-scheme: dark) { tr.problem td { color: #fca5a5; } }
