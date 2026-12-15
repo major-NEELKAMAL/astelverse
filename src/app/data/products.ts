@@ -1,8 +1,8 @@
 /** Products shown on the home page. Add one here when a product launches. */
 export interface Product {
   name: string;
-  /** Letter shown in the coloured badge. */
-  mark: string;
+  /** Icon in the coloured badge: a name from icon.component.ts. */
+  icon: string;
   /** Brand colour for the badge, link and hover border. */
   color: string;
   /** A full https:// address opens in a new tab; a path like /shell-agent stays on this site. */
@@ -15,7 +15,7 @@ export interface Product {
 export const PRODUCTS: Product[] = [
   {
     name: 'Royawl',
-    mark: 'R',
+    icon: 'crown',
     color: '#6366F1',
     url: 'https://www.royawl.com',
     linkText: 'royawl.com',
@@ -23,7 +23,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     name: 'Risegap',
-    mark: 'R',
+    icon: 'briefcase',
     color: '#6B8E80',
     url: 'https://www.risegap.com',
     linkText: 'risegap.com',
@@ -31,7 +31,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     name: 'Jagruk Janta',
-    mark: 'J',
+    icon: 'megaphone',
     color: '#7B2FF7',
     url: 'https://www.jagrukjanta.com',
     linkText: 'jagrukjanta.com',
@@ -39,7 +39,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     name: 'Image & Video Tools',
-    mark: 'I',
+    icon: 'image',
     color: '#C2703D',
     url: 'https://www.image-picture.com',
     linkText: 'image-picture.com',
@@ -47,7 +47,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     name: 'Car AI Mechanic',
-    mark: 'C',
+    icon: 'wrench',
     color: '#2F7DA8',
     url: 'https://www.caraimechanic.com',
     linkText: 'caraimechanic.com',
@@ -55,7 +55,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     name: 'Shell Agent',
-    mark: 'S',
+    icon: 'terminal',
     color: '#15803D',
     url: '/shell-agent',
     linkText: 'Get Shell Agent',

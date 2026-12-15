@@ -1,4 +1,5 @@
 <section class="hero wrap">
+  <p class="eyebrow"><app-icon name="sparkle" />{{ products.length }} products under one sky</p>
   <h1>A universe of <span>products</span>.</h1>
   <p>Astelverse builds focused products for real people, from job platforms to everyday tools. Each one is built and run by Astelverse.</p>
 </section>
@@ -18,14 +19,14 @@
 </section>
 
 <section class="about wrap">
-  <h3>About Astelverse</h3>
-  <p>Astelverse is in the final stage of incorporation in India, under the proposed name Astelverse Private Limited. Company registration is currently in process. The name comes from "astel" (star) and "verse" (universe): many products under one sky.</p>
-  <p>Contact: <a href="mailto:contact@astelverse.com">contact&#64;astelverse.com</a></p>
+  <h3><app-icon name="info" />About Astelverse</h3>
+  <p><app-icon name="building" />Astelverse is in the final stage of incorporation in India, under the proposed name Astelverse Private Limited. Company registration is currently in process. The name comes from "astel" (star) and "verse" (universe): many products under one sky.</p>
+  <p><app-icon name="mail" />Contact: <a href="mailto:contact@astelverse.com">contact&#64;astelverse.com</a></p>
 </section>
 
 <ng-template #body let-p>
-  <div class="mark">{{ p.mark }}</div>
+  <div class="mark"><app-icon [name]="p.icon" [gap]="false" /></div>
   <h2>{{ p.name }}</h2>
   <p>{{ p.description }}</p>
-  <span class="visit">{{ p.linkText }}</span>
+  <span class="visit">{{ p.linkText }}<app-icon [name]="p.url.startsWith('/') ? 'arrow' : 'external'" [gap]="false" /></span>
 </ng-template>

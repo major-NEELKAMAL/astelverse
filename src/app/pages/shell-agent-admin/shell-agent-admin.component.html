@@ -1,13 +1,13 @@
 <section class="wrap page">
-  <h1>Shell Agent <span>admin</span></h1>
+  <h1><app-icon name="shield" />Shell Agent <span>admin</span></h1>
 
-  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+  @if (error()) { <p class="error" role="alert"><app-icon name="alert" />{{ error() }}</p> }
 
   @if (!signedIn()) {
     <form class="card signin" (ngSubmit)="signin()">
       <h3><app-icon name="key" />Administrator sign-in</h3>
-      <label>Email <input name="email" type="email" [(ngModel)]="email" required autocomplete="username"></label>
-      <label>Password <input name="password" type="password" [(ngModel)]="password" required autocomplete="current-password"></label>
+      <label><span><app-icon name="mail" />Email</span> <input name="email" type="email" [(ngModel)]="email" required autocomplete="username"></label>
+      <label><span><app-icon name="lock" />Password</span> <input name="password" type="password" [(ngModel)]="password" required autocomplete="current-password"></label>
       <button type="submit" [disabled]="busy()"><app-icon name="login" />{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
     </form>
   } @else {
