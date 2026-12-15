@@ -11,241 +11,282 @@
       <button type="submit" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
     </form>
   } @else {
-    <div class="bar">
-      <button type="button" class="ghost" (click)="run2()" [disabled]="busy()">{{ busy() ? 'Loading…' : 'Refresh' }}</button>
-      <button type="button" class="ghost" (click)="signout()">Sign out</button>
-    </div>
-
-    @if (overview(); as o) {
-      <div class="stats">
-        @for (s of stats; track s[0]) {
-          <div class="stat"><strong>{{ o[s[0]] | number }}</strong><span>{{ s[1] }}</span></div>
+    <div class="layout">
+      <nav class="side" aria-label="Admin sections">
+        @for (t of tabs; track t[0]) {
+          <a href="" [class.on]="tab() === t[0]" (click)="$event.preventDefault(); go(t[0])"
+             [attr.aria-current]="tab() === t[0] ? 'page' : null">{{ t[1] }}
+            @if (t[0] === 'accounts' && (overview()?.['waiting'] || 0) > 0) { <span class="tag">{{ overview()?.['waiting'] }}</span> }</a>
         }
-      </div>
-    }
+        <hr>
+        <button type="button" class="ghost" (click)="refresh()" [disabled]="busy()">{{ busy() ? 'Loading…' : 'Refresh' }}</button>
+        <button type="button" class="ghost" (click)="signout()">Sign out</button>
+        <p class="hint running">website <code>{{ websiteVersion }}</code><br>API <code>{{ apiVersion() || '…' }}</code></p>
+      </nav>
 
-    <h2>Versions <span class="hint">the API tells older terminal apps to update</span></h2>
-    <div class="latest">
-      @for (c of components; track c) {
-        <div class="stat"><strong>{{ latest(c)?.version || '–' }}</strong><span>Latest {{ c }}</span></div>
-      }
-    </div>
-    <div class="scroll">
-      <table>
-        <thead><tr><th>Part</th><th>Version</th><th>What's new</th><th>Added</th><th></th></tr></thead>
-        <tbody>
-          @for (v of versions(); track v.id) {
-            <tr>
-              <td>{{ v.component }} @if (latest(v.component)?.id === v.id) { <span class="tag">latest</span> }</td>
-              <td><code>{{ v.version }}</code></td>
-              <td class="notes">{{ v.notes }}</td>
-              <td>{{ v.created_at | date: 'mediumDate' }}</td>
-              <td class="actions">
-                @if (confirmDeleteVersion() === v.id) {
-                  <button type="button" class="danger" (click)="deleteVersion(v)">Yes, delete</button>
-                  <button type="button" class="ghost" (click)="confirmDeleteVersion.set(null)">Cancel</button>
-                } @else {
-                  <button type="button" class="ghost" (click)="editVersion(v)">Edit</button>
-                  <button type="button" class="ghost" (click)="deleteVersion(v)">Delete</button>
+      <div class="content">
+        @switch (tab()) {
+          @case ('overview') {
+            <h2>Overview</h2>
+            @if (overview(); as o) {
+              <div class="stats">
+                @for (s of stats; track s[0]) {
+                  <div class="stat"><strong>{{ o[s[0]] | number }}</strong><span>{{ s[1] }}</span></div>
                 }
-              </td>
-            </tr>
-          } @empty {
-            <tr><td colspan="5" class="hint">No versions yet.</td></tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    @if (editing() === null) {
-      <button type="button" class="add" (click)="newVersion()">Add a version</button>
-    } @else {
-      <form class="card vform" (ngSubmit)="saveVersion()">
-        <h3>{{ editing() ? 'Edit version' : 'Add a version' }}</h3>
-        <div class="row">
-          <label>Part
-            <select name="component" [(ngModel)]="vForm.component">
-              @for (c of components; track c) { <option [value]="c">{{ c }}</option> }
-            </select>
-          </label>
-          <label>Version <input name="version" [(ngModel)]="vForm.version" placeholder="0.3.4" required pattern="\d+(\.\d+){0,3}"></label>
-        </div>
-        <label>What's new <span class="hint">(one point per line; terminal users see this when they update)</span>
-          <textarea name="notes" rows="4" [(ngModel)]="vForm.notes"></textarea></label>
-        <div>
-          <button type="submit" [disabled]="busy()">Save</button>
-          <button type="button" class="ghost" (click)="editing.set(null)">Cancel</button>
-        </div>
-      </form>
-    }
-
-    <h2>Models <span class="hint">which LLMs are set up, and how each model did in the last {{ modelDays }} days</span></h2>
-    <div class="latest">
-      @for (c of configured(); track c.provider) {
-        <div class="stat" [class.off]="!c.ready">
-          <strong>{{ c.provider }} @if (c.default) { <span class="tag">default</span> }</strong>
-          <span>{{ c.ready ? (c.model || 'set up') : 'not set up (no key)' }}</span>
-        </div>
-      }
-    </div>
-    <div class="scroll">
-      <table>
-        <thead><tr><th>Provider</th><th>Model</th><th>Now</th><th>Worked</th><th>Failed</th><th>Tokens in / out</th>
-          <th>Last worked</th><th>Last failure</th><th>Limits <span class="hint">(from the provider)</span></th></tr></thead>
-        <tbody>
-          @for (m of models(); track m.provider + m.model) {
-            <tr>
-              <td>{{ m.provider }}</td>
-              <td><code>{{ m.model || '–' }}</code></td>
-              <td [class.bad]="m.last_status !== 'ok'" [class.good]="m.last_status === 'ok'">
-                {{ m.last_status === 'ok' ? 'working' : 'failing: ' + words(m.last_status) }}</td>
-              <td>{{ m.ok_calls | number }}</td>
-              <td [class.bad]="m.failed_calls > 0">{{ m.failed_calls | number }}</td>
-              <td>{{ m.input_tokens | number }} / {{ m.output_tokens | number }}
-                @if (m.cached_tokens) { <span class="hint">({{ m.cached_tokens | number }} cached)</span> }</td>
-              <td>{{ m.last_ok_at ? (m.last_ok_at | date: 'short') : '–' }}</td>
-              <td class="notes">
-                @if (m.last_error_at) {
-                  <strong>{{ words(m.last_error_kind) }}</strong>, {{ m.last_error_at | date: 'short' }}<br>{{ m.last_error }}
-                } @else { – }
-              </td>
-              <td>
-                @for (l of limitList(m.limits); track l[0]) { <div><code>{{ l[0] }}</code> {{ l[1] }}</div> }
-                @empty { <span class="hint">–</span> }
-                @if (m.limits_at) { <div class="hint">{{ m.limits_at | date: 'short' }}</div> }
-              </td>
-            </tr>
-          } @empty {
-            <tr><td colspan="9" class="hint">No model calls in the last {{ modelDays }} days.</td></tr>
-          }
-        </tbody>
-      </table>
-    </div>
-
-    <h2>Logs <span class="hint">what the agent did, newest first (the server's agent log)</span></h2>
-    <form class="logbar" (ngSubmit)="showLogs()">
-      <label>Day
-        <select name="day" [(ngModel)]="logFilter.day" (change)="showLogs()">
-          @for (d of logDays(); track d) { <option [value]="d">{{ d }}</option> }
-        </select>
-      </label>
-      <label>Show
-        <select name="event" [(ngModel)]="logFilter.event" (change)="showLogs()">
-          <option value="">everything</option>
-          <option value="problems">problems only</option>
-          @for (t of logTypes(); track t) { <option [value]="t">{{ t }}</option> }
-        </select>
-      </label>
-      <label>Conversation <input name="session" [(ngModel)]="logFilter.session" placeholder="id"></label>
-      <label>Search <input name="q" [(ngModel)]="logFilter.q" placeholder="text"></label>
-      <button type="submit" [disabled]="busy()">Show</button>
-    </form>
-    <div class="scroll logs">
-      <table>
-        <thead><tr><th>Time</th><th>Conversation</th><th>Event</th><th>What</th></tr></thead>
-        <tbody>
-          @for (e of logs(); track e.n) {
-            <tr class="click" [class.problem]="isProblem(e)" [class.selected]="logOpen() === e.n"
-                (click)="logOpen.set(logOpen() === e.n ? null : e.n)">
-              <td class="nowrap">{{ e.ts.slice(11) }}</td>
-              <td><a href="" (click)="$event.preventDefault(); $event.stopPropagation(); logsBy(e.session)"><code>{{ e.session.slice(0, 8) }}</code></a></td>
-              <td class="nowrap">{{ e.event }}</td>
-              <td class="text">{{ summary(e) }}</td>
-            </tr>
-            @if (logOpen() === e.n) {
-              <tr><td colspan="4"><pre>{{ full(e) }}</pre></td></tr>
+              </div>
             }
-          } @empty {
-            <tr><td colspan="4" class="hint">Nothing in the log for this choice.</td></tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    @if (logMore() !== null) {
-      <button type="button" class="add ghost" (click)="showLogs(true)" [disabled]="busy()">Load older</button>
-    }
-    @if (logFilter.session) {
-      <button type="button" class="add ghost" (click)="logsBy('')">Show all conversations</button>
-    }
 
-    <h2>Accounts</h2>
-    <div class="scroll">
-      <table>
-        <thead><tr><th>Email</th><th>Name</th><th>Joined</th><th>Last used</th><th>Tokens</th><th>Requests</th><th>Status</th><th></th></tr></thead>
-        <tbody>
-          @for (a of accounts(); track a.id) {
-            <tr [class.off]="!a.active">
-              <td>{{ a.email || a.username }} @if (a.is_admin) { <span class="tag">admin</span> }</td>
-              <td>{{ a.display_name }}</td>
-              <td>{{ a.created_at | date: 'mediumDate' }}</td>
-              <td>{{ a.last_seen_at ? (a.last_seen_at | date: 'short') : '–' }}</td>
-              <td>{{ a.tokens }}</td>
-              <td><a href="" (click)="$event.preventDefault(); showUser(a)">{{ a.requests }}</a></td>
-              <td [class.wait]="status(a) === 'waiting for approval'">{{ status(a) }}</td>
-              <td class="actions">
-                @if (!a.is_admin && !a.approved && a.email_verified && a.active) {
-                  <button type="button" (click)="approve(a, true)" [disabled]="busy()">Approve</button>
-                }
-                @if (!a.is_admin) {
-                  @if (confirmToggle() === a.id) {
-                    <button type="button" [class.danger]="a.active" (click)="toggle(a)">{{ a.active ? 'Yes, disable' : 'Yes, enable' }}</button>
-                    <button type="button" class="ghost" (click)="confirmToggle.set(null)">Cancel</button>
-                  } @else {
-                    <button type="button" class="ghost" (click)="toggle(a)">{{ a.active ? 'Disable' : 'Enable' }}</button>
+          }
+          @case ('requests') {
+            <h2 class="first">
+              Requests
+              @if (filterUser(); as u) {
+                <span class="hint">from {{ u.email || u.username }} · <a href="" (click)="$event.preventDefault(); showUser(null)">show everyone</a></span>
+              } @else { <span class="hint">newest first</span> }
+            </h2>
+            <div class="scroll">
+              <table>
+                <thead><tr><th>When</th><th>User</th><th>Request</th><th>Status</th><th>Commands</th><th>Model</th></tr></thead>
+                <tbody>
+                  @for (r of requests(); track r.id) {
+                    <tr class="click" [class.selected]="detail()?.id === r.id" (click)="open(r)">
+                      <td>{{ r.created_at | date: 'short' }}</td>
+                      <td>{{ r.user || '–' }}</td>
+                      <td class="text">{{ r.text }}</td>
+                      <td>{{ r.status }}</td>
+                      <td>{{ r.commands_run }}</td>
+                      <td>{{ r.provider || '–' }}</td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="6" class="hint">No requests yet.</td></tr>
                   }
+                </tbody>
+              </table>
+            </div>
+
+            <div class="pager">
+              <span class="hint">{{ reqTotal() | number }} requests · page {{ reqPage() }} of {{ reqPages() }}</span>
+              <span>
+                <button type="button" class="ghost" (click)="goPage(1)" [disabled]="busy() || reqPage() <= 1">« First</button>
+                <button type="button" class="ghost" (click)="goPage(reqPage() - 1)" [disabled]="busy() || reqPage() <= 1">‹ Previous</button>
+                <button type="button" class="ghost" (click)="goPage(reqPage() + 1)" [disabled]="busy() || reqPage() >= reqPages()">Next ›</button>
+                <button type="button" class="ghost" (click)="goPage(reqPages())" [disabled]="busy() || reqPage() >= reqPages()">Last »</button>
+                <label class="inline">Rows
+                  <select name="pageSize" [(ngModel)]="reqPageSize" (change)="goPage(1)">
+                    @for (n of [10, 25, 50, 100]; track n) { <option [ngValue]="n">{{ n }}</option> }
+                  </select>
+                </label>
+              </span>
+            </div>
+
+            @if (detail(); as d) {
+              <div class="card detail">
+                <div class="bar"><h3>Request #{{ d.id }}</h3><button type="button" class="ghost" (click)="detail.set(null)">Close</button></div>
+                <p class="hint">{{ d.created_at | date: 'medium' }} · {{ d.status }} · {{ d.steps }} steps</p>
+                <p><strong>Asked:</strong> {{ d.text }}</p>
+                @if (d.tool_calls?.length) {
+                  <table>
+                    <thead><tr><th>Tool</th><th>What</th><th>Risk</th><th>Result</th></tr></thead>
+                    <tbody>
+                      @for (t of d.tool_calls; track $index) {
+                        <tr><td>{{ t.tool }}</td><td><code>{{ args(t.args) }}</code></td><td>{{ t.risk || '–' }}</td><td>{{ t.status }}</td></tr>
+                      }
+                    </tbody>
+                  </table>
                 }
-              </td>
-            </tr>
+                @if (d.answer) { <p><strong>Answer:</strong></p><pre>{{ d.answer }}</pre> }
+              </div>
+            }
           }
-        </tbody>
-      </table>
-    </div>
+          @case ('accounts') {
+            <h2>Accounts</h2>
+            <div class="scroll">
+              <table>
+                <thead><tr><th>Email</th><th>Name</th><th>Joined</th><th>Last used</th><th>Tokens</th><th>Requests</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                  @for (a of accounts(); track a.id) {
+                    <tr [class.off]="!a.active">
+                      <td>{{ a.email || a.username }} @if (a.is_admin) { <span class="tag">admin</span> }</td>
+                      <td>{{ a.display_name }}</td>
+                      <td>{{ a.created_at | date: 'mediumDate' }}</td>
+                      <td>{{ a.last_seen_at ? (a.last_seen_at | date: 'short') : '–' }}</td>
+                      <td>{{ a.tokens }}</td>
+                      <td><a href="" (click)="$event.preventDefault(); showUser(a)">{{ a.requests }}</a></td>
+                      <td [class.wait]="status(a) === 'waiting for approval'">{{ status(a) }}</td>
+                      <td class="actions">
+                        @if (!a.is_admin && !a.approved && a.email_verified && a.active) {
+                          <button type="button" (click)="approve(a, true)" [disabled]="busy()">Approve</button>
+                        }
+                        @if (!a.is_admin) {
+                          @if (confirmToggle() === a.id) {
+                            <button type="button" [class.danger]="a.active" (click)="toggle(a)">{{ a.active ? 'Yes, disable' : 'Yes, enable' }}</button>
+                            <button type="button" class="ghost" (click)="confirmToggle.set(null)">Cancel</button>
+                          } @else {
+                            <button type="button" class="ghost" (click)="toggle(a)">{{ a.active ? 'Disable' : 'Enable' }}</button>
+                          }
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
 
-    <h2>
-      Requests
-      @if (filterUser(); as u) {
-        <span class="hint">from {{ u.email || u.username }} · <a href="" (click)="$event.preventDefault(); showUser(null)">show everyone</a></span>
-      } @else { <span class="hint">latest 100</span> }
-    </h2>
-    <div class="scroll">
-      <table>
-        <thead><tr><th>When</th><th>User</th><th>Request</th><th>Status</th><th>Commands</th><th>Model</th></tr></thead>
-        <tbody>
-          @for (r of requests(); track r.id) {
-            <tr class="click" [class.selected]="detail()?.id === r.id" (click)="open(r)">
-              <td>{{ r.created_at | date: 'short' }}</td>
-              <td>{{ r.user || '–' }}</td>
-              <td class="text">{{ r.text }}</td>
-              <td>{{ r.status }}</td>
-              <td>{{ r.commands_run }}</td>
-              <td>{{ r.provider || '–' }}</td>
-            </tr>
-          } @empty {
-            <tr><td colspan="6" class="hint">No requests yet.</td></tr>
           }
-        </tbody>
-      </table>
-    </div>
-
-    @if (detail(); as d) {
-      <div class="card detail">
-        <div class="bar"><h3>Request #{{ d.id }}</h3><button type="button" class="ghost" (click)="detail.set(null)">Close</button></div>
-        <p class="hint">{{ d.created_at | date: 'medium' }} · {{ d.status }} · {{ d.steps }} steps</p>
-        <p><strong>Asked:</strong> {{ d.text }}</p>
-        @if (d.tool_calls?.length) {
-          <table>
-            <thead><tr><th>Tool</th><th>What</th><th>Risk</th><th>Result</th></tr></thead>
-            <tbody>
-              @for (t of d.tool_calls; track $index) {
-                <tr><td>{{ t.tool }}</td><td><code>{{ args(t.args) }}</code></td><td>{{ t.risk || '–' }}</td><td>{{ t.status }}</td></tr>
+          @case ('versions') {
+            <h2>Versions <span class="hint">one row per part; terminal apps older than the terminal version must update</span></h2>
+            <div class="latest">
+              @for (c of components; track c) {
+                <div class="stat"><strong>{{ latest(c)?.version || '–' }}</strong><span>Latest {{ c }}</span></div>
               }
-            </tbody>
-          </table>
+            </div>
+            <div class="scroll">
+              <table>
+                <thead><tr><th>Part</th><th>Version</th><th>What's new</th><th>Changed</th><th></th></tr></thead>
+                <tbody>
+                  @for (v of versions(); track v.id) {
+                    <tr>
+                      <td>{{ v.component }}</td>
+                      <td><code>{{ v.version }}</code></td>
+                      <td class="notes">{{ v.notes }}</td>
+                      <td>{{ v.updated_at | date: 'medium' }}</td>
+                      <td class="actions">
+                        @if (confirmDeleteVersion() === v.id) {
+                          <button type="button" class="danger" (click)="deleteVersion(v)">Yes, delete</button>
+                          <button type="button" class="ghost" (click)="confirmDeleteVersion.set(null)">Cancel</button>
+                        } @else {
+                          <button type="button" class="ghost" (click)="editVersion(v)">Edit</button>
+                          @if (!isMain(v.component)) {
+                            <button type="button" class="ghost" (click)="deleteVersion(v)">Delete</button>
+                          }
+                        }
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="5" class="hint">No versions yet.</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            @if (editing() === null) {
+              <button type="button" class="add" (click)="newVersion()">Add or update a version</button>
+            } @else {
+              <form class="card vform" (ngSubmit)="saveVersion()">
+                <h3>{{ editing() ? 'Change ' + vForm.component : 'Add or update a version' }}</h3>
+                <p class="hint">A part already listed is updated, not added again. A new part name adds a row.</p>
+                <div class="row">
+                  <label>Part
+                    <input name="component" [(ngModel)]="vForm.component" list="parts" required pattern="[a-z][a-z0-9-]{0,15}"
+                           [readonly]="!!editing() && isMain(vForm.component)" placeholder="terminal">
+                    <datalist id="parts">@for (v of versions(); track v.id) { <option [value]="v.component"></option> }</datalist>
+                  </label>
+                  <label>Version <input name="version" [(ngModel)]="vForm.version" placeholder="0.3.4" required pattern="\d+(\.\d+){0,3}"></label>
+                </div>
+                <label>What's new <span class="hint">(one point per line; terminal users see this when they update)</span>
+                  <textarea name="notes" rows="4" [(ngModel)]="vForm.notes"></textarea></label>
+                <div>
+                  <button type="submit" [disabled]="busy()">{{ editing() || hasPart(vForm.component) ? 'Update' : 'Add' }}</button>
+                  <button type="button" class="ghost" (click)="editing.set(null)">Cancel</button>
+                </div>
+              </form>
+            }
+
+          }
+          @case ('models') {
+            <h2>Models <span class="hint">which LLMs are set up, and how each model did in the last {{ modelDays }} days</span></h2>
+            <div class="latest">
+              @for (c of configured(); track c.provider) {
+                <div class="stat" [class.off]="!c.ready">
+                  <strong>{{ c.provider }} @if (c.default) { <span class="tag">default</span> }</strong>
+                  <span>{{ c.ready ? (c.model || 'set up') : 'not set up (no key)' }}</span>
+                </div>
+              }
+            </div>
+            <div class="scroll">
+              <table>
+                <thead><tr><th>Provider</th><th>Model</th><th>Now</th><th>Worked</th><th>Failed</th><th>Tokens in / out</th>
+                  <th>Last worked</th><th>Last failure</th><th>Limits <span class="hint">(from the provider)</span></th></tr></thead>
+                <tbody>
+                  @for (m of models(); track m.provider + m.model) {
+                    <tr>
+                      <td>{{ m.provider }}</td>
+                      <td><code>{{ m.model || '–' }}</code></td>
+                      <td [class.bad]="m.last_status !== 'ok'" [class.good]="m.last_status === 'ok'">
+                        {{ m.last_status === 'ok' ? 'working' : 'failing: ' + words(m.last_status) }}</td>
+                      <td>{{ m.ok_calls | number }}</td>
+                      <td [class.bad]="m.failed_calls > 0">{{ m.failed_calls | number }}</td>
+                      <td>{{ m.input_tokens | number }} / {{ m.output_tokens | number }}
+                        @if (m.cached_tokens) { <span class="hint">({{ m.cached_tokens | number }} cached)</span> }</td>
+                      <td>{{ m.last_ok_at ? (m.last_ok_at | date: 'short') : '–' }}</td>
+                      <td class="notes">
+                        @if (m.last_error_at) {
+                          <strong>{{ words(m.last_error_kind) }}</strong>, {{ m.last_error_at | date: 'short' }}<br>{{ m.last_error }}
+                        } @else { – }
+                      </td>
+                      <td>
+                        @for (l of limitList(m.limits); track l[0]) { <div><code>{{ l[0] }}</code> {{ l[1] }}</div> }
+                        @empty { <span class="hint">–</span> }
+                        @if (m.limits_at) { <div class="hint">{{ m.limits_at | date: 'short' }}</div> }
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="9" class="hint">No model calls in the last {{ modelDays }} days.</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+          }
+          @case ('logs') {
+            <h2>Logs <span class="hint">what the agent did, newest first (the server's agent log)</span></h2>
+            <form class="logbar" (ngSubmit)="showLogs()">
+              <label>Day
+                <select name="day" [(ngModel)]="logFilter.day" (change)="showLogs()">
+                  @for (d of logDays(); track d) { <option [value]="d">{{ d }}</option> }
+                </select>
+              </label>
+              <label>Show
+                <select name="event" [(ngModel)]="logFilter.event" (change)="showLogs()">
+                  <option value="">everything</option>
+                  <option value="problems">problems only</option>
+                  @for (t of logTypes(); track t) { <option [value]="t">{{ t }}</option> }
+                </select>
+              </label>
+              <label>Conversation <input name="session" [(ngModel)]="logFilter.session" placeholder="id"></label>
+              <label>Search <input name="q" [(ngModel)]="logFilter.q" placeholder="text"></label>
+              <button type="submit" [disabled]="busy()">Show</button>
+            </form>
+            <div class="scroll logs">
+              <table>
+                <thead><tr><th>Time</th><th>Conversation</th><th>Event</th><th>What</th></tr></thead>
+                <tbody>
+                  @for (e of logs(); track e.n) {
+                    <tr class="click" [class.problem]="isProblem(e)" [class.selected]="logOpen() === e.n"
+                        (click)="logOpen.set(logOpen() === e.n ? null : e.n)">
+                      <td class="nowrap">{{ e.ts.slice(11) }}</td>
+                      <td><a href="" (click)="$event.preventDefault(); $event.stopPropagation(); logsBy(e.session)"><code>{{ e.session.slice(0, 8) }}</code></a></td>
+                      <td class="nowrap">{{ e.event }}</td>
+                      <td class="text">{{ summary(e) }}</td>
+                    </tr>
+                    @if (logOpen() === e.n) {
+                      <tr><td colspan="4"><pre>{{ full(e) }}</pre></td></tr>
+                    }
+                  } @empty {
+                    <tr><td colspan="4" class="hint">Nothing in the log for this choice.</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            @if (logMore() !== null) {
+              <button type="button" class="add ghost" (click)="showLogs(true)" [disabled]="busy()">Load older</button>
+            }
+            @if (logFilter.session) {
+              <button type="button" class="add ghost" (click)="logsBy('')">Show all conversations</button>
+            }
+
+          }
         }
-        @if (d.answer) { <p><strong>Answer:</strong></p><pre>{{ d.answer }}</pre> }
       </div>
-    }
-  }
-  @if (signedIn()) {
-    <p class="running hint">Running now: website <code>{{ websiteVersion }}</code> · API <code>{{ apiVersion() || '…' }}</code></p>
+    </div>
   }
 </section>

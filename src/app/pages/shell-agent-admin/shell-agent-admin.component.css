@@ -56,3 +56,24 @@ td.good { color: #15803d; font-weight: 600; }
 td.nowrap { white-space: nowrap; }
 tr.problem td { color: #b42318; }
 @media (prefers-color-scheme: dark) { tr.problem td { color: #fca5a5; } }
+.layout { display: grid; grid-template-columns: 200px 1fr; gap: 28px; align-items: start; }
+.side { position: sticky; top: 16px; display: grid; gap: 4px; }
+.side a { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 10px;
+  color: var(--text); text-decoration: none; font-weight: 600; }
+.side a:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.side a.on { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+.side hr { border: none; border-top: 1px solid var(--line); margin: 10px 0; width: 100%; }
+.side button { justify-self: stretch; margin: 0 0 6px; }
+.side button + button { margin-left: 0; }
+.side .running { margin: 10px 0 0; text-align: left; font-size: 12px; }
+.content { min-width: 0; }
+.content > h2:first-child, h2.first { margin-top: 0; }
+.pager { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.pager label.inline { display: inline-flex; gap: 6px; align-items: center; margin-left: 12px; font-size: 14px; }
+.pager select { padding: 4px 8px; }
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; }
+  .side { position: static; display: flex; flex-wrap: wrap; gap: 6px; }
+  .side hr, .side .running { display: none; }
+  .side button { margin: 0; }
+}

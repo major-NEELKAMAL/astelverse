@@ -27,6 +27,8 @@ interface LogEvent { n: number; ts: string; session: string; event: string; [k: 
 interface LogPage {
   days: string[]; day: string; events: LogEvent[]; event_types: string[]; next_before: number | null; total: number;
 }
+type Tab = 'overview' | 'requests' | 'accounts' | 'versions' | 'models' | 'logs';
+interface RequestPage { requests: RequestRow[]; page: number; page_size: number; total: number; pages: number; }
 interface RequestRow {
   id: number; created_at: string; user_id: number | null; user: string | null; text: string;
   status: string; steps: number; provider: string | null; client_os: string | null; commands_run: number;
@@ -45,6 +47,16 @@ interface RequestRow {
 })
 export class ShellAgentAdminComponent implements OnInit {
   private http = inject(HttpClient);
+
+  readonly tabs: [Tab, string][] = [
+    ['overview', 'Overview'], ['requests', 'Requests'], ['accounts', 'Accounts'],
+    ['versions', 'Versions'], ['models', 'Models'], ['logs', 'Logs'],
+  ];
+  tab = signal<Tab>('overview');
+  reqPage = signal(1);
+  reqPages = signal(1);
+  reqTotal = signal(0);
+  reqPageSize = 25;
 
   signedIn = signal(false);
   busy = signal(false);
@@ -82,9 +94,66 @@ export class ShellAgentAdminComponent implements OnInit {
   ];
 
   async ngOnInit() {
+    const fromUrl = location.hash.slice(1) as Tab;            // #requests keeps the section on reload
+    if (this.tabs.some(t => t[0] === fromUrl)) this.tab.set(fromUrl);
     if (localStorage.getItem(SESSION_KEY)) {
       await this.run(() => this.load());
     }
+  }
+
+  /** Open a section of the menu and load what it shows. */
+  async go(t: Tab) {
+    this.tab.set(t);
+    history.replaceState(null, '', '#' + t);
+    this.detail.set(null);
+    await this.run(() => this.loadTab());
+  }
+
+  refresh() {
+    return this.run(() => this.loadTab());
+  }
+
+  private async loadTab() {
+    switch (this.tab()) {
+      case 'overview': {
+        const [o, v] = await Promise.all([
+          this.call<Overview>('GET', '/v1/admin/overview'),
+          this.call<{ versions: VersionRow[] }>('GET', '/v1/admin/versions'),
+        ]);
+        this.overview.set(o);
+        this.versions.set(v.versions);
+        break;
+      }
+      case 'requests': await this.loadRequests(); break;
+      case 'accounts': {
+        const [o, a] = await Promise.all([
+          this.call<Overview>('GET', '/v1/admin/overview'),
+          this.call<{ accounts: AccountRow[] }>('GET', '/v1/admin/accounts'),
+        ]);
+        this.overview.set(o);
+        this.accounts.set(a.accounts);
+        break;
+      }
+      case 'versions':
+        this.versions.set((await this.call<{ versions: VersionRow[] }>('GET', '/v1/admin/versions')).versions);
+        break;
+      case 'models': await this.loadModels(); break;
+      case 'logs': await this.loadLogs(); break;
+    }
+  }
+
+  async goPage(page: number) {
+    this.reqPage.set(Math.max(1, page));
+    this.detail.set(null);
+    await this.run(() => this.loadRequests());
+  }
+
+  isMain(component: string): boolean {
+    return this.components.includes(component);
+  }
+
+  hasPart(component: string): boolean {
+    return this.versions().some(v => v.component === (component || '').trim().toLowerCase());
   }
 
   async signin() {
@@ -103,19 +172,12 @@ export class ShellAgentAdminComponent implements OnInit {
     this.detail.set(null);
   }
 
+  /** After sign-in: the open section, plus the waiting-for-approval count for the menu. */
   async load() {
-    const [o, a] = await Promise.all([
-      this.call<Overview>('GET', '/v1/admin/overview'),
-      this.call<{ accounts: AccountRow[] }>('GET', '/v1/admin/accounts'),
-    ]);
-    this.overview.set(o);
-    this.accounts.set(a.accounts);
-    this.versions.set((await this.call<{ versions: VersionRow[] }>('GET', '/v1/admin/versions')).versions);
-    await this.loadModels();
-    await this.loadLogs();
+    this.overview.set(await this.call<Overview>('GET', '/v1/admin/overview'));
+    await this.loadTab();
     this.call<{ version?: string }>('GET', '/health')
       .then(h => this.apiVersion.set(h.version || 'older than 1.1.0'), () => this.apiVersion.set('?'));
-    await this.loadRequests();
     this.signedIn.set(true);
   }
 
@@ -193,16 +255,25 @@ export class ShellAgentAdminComponent implements OnInit {
     return l ? Object.entries(l) : [];
   }
 
-  async loadRequests() {
+  async loadRequests(): Promise<void> {
     const u = this.filterUser();
-    const r = await this.call<{ requests: RequestRow[] }>('GET', `/v1/admin/requests?limit=100${u ? '&user_id=' + u.id : ''}`);
+    const p = new URLSearchParams({ page: String(this.reqPage()), page_size: String(this.reqPageSize) });
+    if (u) p.set('user_id', String(u.id));
+    const r = await this.call<RequestPage>('GET', `/v1/admin/requests?${p}`);
+    if (r.page > r.pages && r.total > 0) {                 // the page no longer exists (fewer rows now)
+      this.reqPage.set(r.pages);
+      return this.loadRequests();
+    }
     this.requests.set(r.requests);
+    this.reqPage.set(r.page);
+    this.reqPages.set(r.pages);
+    this.reqTotal.set(r.total);
   }
 
   async showUser(a: AccountRow | null) {
     this.filterUser.set(a);
-    this.detail.set(null);
-    await this.run(() => this.loadRequests());
+    this.reqPage.set(1);
+    await this.go('requests');
   }
 
   async open(r: RequestRow) {
@@ -217,12 +288,8 @@ export class ShellAgentAdminComponent implements OnInit {
     await this.run(async () => {
       await this.call('POST', `/v1/admin/accounts/${a.id}/active`, { active: !a.active });
       this.confirmToggle.set(null);
-      await this.load();
+      await this.loadTab();
     });
-  }
-
-  async run2() {
-    await this.run(() => this.load());
   }
 
   latest(component: string): VersionRow | undefined {
@@ -230,7 +297,8 @@ export class ShellAgentAdminComponent implements OnInit {
   }
 
   newVersion() {
-    this.vForm = { component: 'terminal', version: '', notes: '' };
+    const t = this.latest('terminal');
+    this.vForm = { component: 'terminal', version: '', notes: t?.notes || '' };
     this.editing.set(0);
     this.confirmDeleteVersion.set(null);
   }
@@ -266,7 +334,7 @@ export class ShellAgentAdminComponent implements OnInit {
   async approve(a: AccountRow, approved: boolean) {
     await this.run(async () => {
       await this.call('POST', `/v1/admin/accounts/${a.id}/approve`, { approved });
-      await this.load();
+      await this.loadTab();
     });
   }
 
