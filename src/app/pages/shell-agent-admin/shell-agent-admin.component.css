@@ -77,3 +77,6 @@ tr.problem td { color: #b42318; }
   .side hr, .side .running { display: none; }
   .side button { margin: 0; }
 }
+.content { position: relative; }
+.content > .refresh { position: absolute; top: 0; right: 0; }
+.content h2 { padding-right: 120px; }

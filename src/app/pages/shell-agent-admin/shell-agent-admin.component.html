@@ -19,12 +19,13 @@
             @if (t[0] === 'accounts' && (overview()?.['waiting'] || 0) > 0) { <span class="tag">{{ overview()?.['waiting'] }}</span> }</a>
         }
         <hr>
-        <button type="button" class="ghost" (click)="refresh()" [disabled]="busy()">{{ busy() ? 'Loading…' : 'Refresh' }}</button>
         <button type="button" class="ghost" (click)="signout()">Sign out</button>
         <p class="hint running">website <code>{{ websiteVersion }}</code><br>API <code>{{ apiVersion() || '…' }}</code></p>
       </nav>
 
       <div class="content">
+        <button type="button" class="ghost refresh" (click)="refresh()" [disabled]="busy()"
+                [title]="'Load the ' + tabName() + ' data again'">{{ busy() ? 'Loading…' : '↻ Refresh' }}</button>
         @switch (tab()) {
           @case ('overview') {
             <h2>Overview</h2>

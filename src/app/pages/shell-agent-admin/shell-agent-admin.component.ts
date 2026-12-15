@@ -109,6 +109,10 @@ export class ShellAgentAdminComponent implements OnInit {
     await this.run(() => this.loadTab());
   }
 
+  tabName(): string {
+    return (this.tabs.find(t => t[0] === this.tab())?.[1] || '').toLowerCase();
+  }
+
   refresh() {
     return this.run(() => this.loadTab());
   }
