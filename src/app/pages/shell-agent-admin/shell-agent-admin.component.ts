@@ -184,9 +184,9 @@ export class ShellAgentAdminComponent implements OnInit {
     return JSON.stringify(rest, null, 2);
   }
 
-  /** "no_credits" -> "no credits" for the table. */
+  /** "LLM_NO_CREDITS" -> "no credits" for the table. */
   words(kind: string | null): string {
-    return (kind || '').replace(/_/g, ' ');
+    return (kind || '').replace(/^LLM_/, '').replace(/_/g, ' ').toLowerCase();
   }
 
   limitList(l: Record<string, string> | null): [string, string][] {
