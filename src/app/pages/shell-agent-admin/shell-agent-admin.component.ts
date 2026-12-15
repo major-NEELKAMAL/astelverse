@@ -107,7 +107,9 @@ export class ShellAgentAdminComponent implements OnInit {
   /** Open a section of the menu and load what it shows. */
   async go(t: Tab) {
     this.tab.set(t);
-    history.replaceState(null, '', '#' + t);
+    // The full path, not just '#tab': with <base href="/"> a bare '#tab' resolves to the
+    // home page ('/#tab'), so a reload would open the home page.
+    history.replaceState(history.state, '', location.pathname + location.search + '#' + t);
     this.detail.set(null);
     await this.run(() => this.loadTab());
   }
