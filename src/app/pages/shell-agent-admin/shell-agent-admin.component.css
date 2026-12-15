@@ -44,3 +44,7 @@ button.add { margin-top: 12px; }
 .vform { display: grid; gap: 12px; margin-top: 12px; max-width: 640px; }
 .vform .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 select, textarea { font: inherit; font-weight: normal; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+td.bad { color: #b42318; font-weight: 600; }
+td.good { color: #15803d; font-weight: 600; }
+@media (prefers-color-scheme: dark) { td.bad { color: #fca5a5; } td.good { color: #86efac; } }
+.stat.off { opacity: .55; }

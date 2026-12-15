@@ -78,6 +78,49 @@
       </form>
     }
 
+    <h2>Models <span class="hint">which LLMs are set up, and how each model did in the last {{ modelDays }} days</span></h2>
+    <div class="latest">
+      @for (c of configured(); track c.provider) {
+        <div class="stat" [class.off]="!c.ready">
+          <strong>{{ c.provider }} @if (c.default) { <span class="tag">default</span> }</strong>
+          <span>{{ c.ready ? (c.model || 'set up') : 'not set up (no key)' }}</span>
+        </div>
+      }
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Provider</th><th>Model</th><th>Now</th><th>Worked</th><th>Failed</th><th>Tokens in / out</th>
+          <th>Last worked</th><th>Last failure</th><th>Limits <span class="hint">(from the provider)</span></th></tr></thead>
+        <tbody>
+          @for (m of models(); track m.provider + m.model) {
+            <tr>
+              <td>{{ m.provider }}</td>
+              <td><code>{{ m.model || '–' }}</code></td>
+              <td [class.bad]="m.last_status !== 'ok'" [class.good]="m.last_status === 'ok'">
+                {{ m.last_status === 'ok' ? 'working' : 'failing: ' + words(m.last_status) }}</td>
+              <td>{{ m.ok_calls | number }}</td>
+              <td [class.bad]="m.failed_calls > 0">{{ m.failed_calls | number }}</td>
+              <td>{{ m.input_tokens | number }} / {{ m.output_tokens | number }}
+                @if (m.cached_tokens) { <span class="hint">({{ m.cached_tokens | number }} cached)</span> }</td>
+              <td>{{ m.last_ok_at ? (m.last_ok_at | date: 'short') : '–' }}</td>
+              <td class="notes">
+                @if (m.last_error_at) {
+                  <strong>{{ words(m.last_error_kind) }}</strong>, {{ m.last_error_at | date: 'short' }}<br>{{ m.last_error }}
+                } @else { – }
+              </td>
+              <td>
+                @for (l of limitList(m.limits); track l[0]) { <div><code>{{ l[0] }}</code> {{ l[1] }}</div> }
+                @empty { <span class="hint">–</span> }
+                @if (m.limits_at) { <div class="hint">{{ m.limits_at | date: 'short' }}</div> }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="9" class="hint">No model calls in the last {{ modelDays }} days.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
     <h2>Accounts</h2>
     <div class="scroll">
       <table>

@@ -14,6 +14,14 @@ interface AccountRow {
   tokens: number; requests: number; last_request_at: string | null;
 }
 interface VersionRow { id: number; component: string; version: string; notes: string | null; created_at: string; updated_at: string; }
+interface ConfiguredModel { provider: string; model: string; ready: boolean; default: boolean; }
+interface ModelRow {
+  provider: string; model: string; ok_calls: number; failed_calls: number;
+  input_tokens: number; cached_tokens: number; output_tokens: number;
+  last_ok_at: string | null; last_error_at: string | null; last_status: string | null;
+  last_error_kind: string | null; last_error: string | null;
+  limits: Record<string, string> | null; limits_at: string | null;
+}
 interface RequestRow {
   id: number; created_at: string; user_id: number | null; user: string | null; text: string;
   status: string; steps: number; provider: string | null; client_os: string | null; commands_run: number;
@@ -43,6 +51,9 @@ export class ShellAgentAdminComponent implements OnInit {
   detail = signal<any>(null);
   confirmToggle = signal<number | null>(null);
   versions = signal<VersionRow[]>([]);
+  configured = signal<ConfiguredModel[]>([]);
+  models = signal<ModelRow[]>([]);
+  modelDays = 30;
   editing = signal<number | null>(null);          // version row being edited (0 = new)
   confirmDeleteVersion = signal<number | null>(null);
   vForm = { component: 'terminal', version: '', notes: '' };
@@ -87,8 +98,25 @@ export class ShellAgentAdminComponent implements OnInit {
     this.overview.set(o);
     this.accounts.set(a.accounts);
     this.versions.set((await this.call<{ versions: VersionRow[] }>('GET', '/v1/admin/versions')).versions);
+    await this.loadModels();
     await this.loadRequests();
     this.signedIn.set(true);
+  }
+
+  async loadModels() {
+    const m = await this.call<{ configured: ConfiguredModel[]; models: ModelRow[] }>(
+      'GET', `/v1/admin/models?days=${this.modelDays}`);
+    this.configured.set(m.configured);
+    this.models.set(m.models);
+  }
+
+  /** "no_credits" -> "no credits" for the table. */
+  words(kind: string | null): string {
+    return (kind || '').replace(/_/g, ' ');
+  }
+
+  limitList(l: Record<string, string> | null): [string, string][] {
+    return l ? Object.entries(l) : [];
   }
 
   async loadRequests() {
