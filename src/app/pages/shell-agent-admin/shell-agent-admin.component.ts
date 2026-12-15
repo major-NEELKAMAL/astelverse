@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { WEBSITE_VERSION } from '../../version';
+import { IconComponent } from '../../icon.component';
 
 const API = location.hostname === 'localhost' ? 'http://127.0.0.1:8000' : 'https://api.astelverse.com';
 const SESSION_KEY = 'shellAgentAdminSession';
@@ -41,7 +42,7 @@ interface RequestRow {
 @Component({
   selector: 'app-shell-agent-admin',
   standalone: true,
-  imports: [FormsModule, DatePipe, DecimalPipe],
+  imports: [FormsModule, DatePipe, DecimalPipe, IconComponent],
   templateUrl: './shell-agent-admin.component.html',
   styleUrl: './shell-agent-admin.component.css',
 })
@@ -87,10 +88,12 @@ export class ShellAgentAdminComponent implements OnInit {
   email = '';
   password = '';
 
-  readonly stats: [string, string][] = [
-    ['waiting', 'Waiting for approval'], ['users', 'Users'], ['verified', 'Email confirmed'], ['new_7d', 'New (7 days)'], ['active_7d', 'Active (7 days)'],
-    ['tokens', 'Tokens'], ['requests_24h', 'Requests (24 h)'], ['requests_7d', 'Requests (7 days)'],
-    ['requests_total', 'Requests (all)'], ['commands_run', 'Commands run'], ['commands_blocked', 'Commands blocked'],
+  readonly stats: [string, string, string][] = [
+    ['waiting', 'Waiting for approval', 'clock'], ['users', 'Users', 'accounts'], ['verified', 'Email confirmed', 'mail'],
+    ['new_7d', 'New (7 days)', 'user'], ['active_7d', 'Active (7 days)', 'power'], ['tokens', 'Tokens', 'key'],
+    ['requests_24h', 'Requests (24 h)', 'requests'], ['requests_7d', 'Requests (7 days)', 'requests'],
+    ['requests_total', 'Requests (all)', 'chart'], ['commands_run', 'Commands run', 'terminal'],
+    ['commands_blocked', 'Commands blocked', 'ban'],
   ];
 
   async ngOnInit() {

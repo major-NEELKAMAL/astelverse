@@ -47,3 +47,4 @@ button.danger { background: #b42318; border-color: #b42318; color: #fff; padding
 .token { margin-bottom: 20px; padding: 14px; border: 1px solid var(--accent); border-radius: 12px; }
 @media (max-width: 640px) { .tokens th:nth-child(3), .tokens td:nth-child(3) { display: none; } .new-token { grid-template-columns: 1fr; } }
 .pending { margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; border: 1px solid #d97706; background: color-mix(in srgb, #f59e0b 14%, transparent); }
+button { display: inline-flex; align-items: center; }

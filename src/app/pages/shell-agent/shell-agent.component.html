@@ -7,17 +7,17 @@
 
 <section class="steps wrap">
   <div class="step">
-    <h2><span class="num">1</span> Install</h2>
+    <h2><span class="num">1</span> <app-icon name="terminal" />Install</h2>
     <p>On Linux or macOS, in a terminal (no root needed):</p>
     <div class="cmd">
       <code>{{ install }}</code>
-      <button type="button" class="ghost" (click)="copy(install, 'install')">{{ copied() === 'install' ? 'Copied' : 'Copy' }}</button>
+      <button type="button" class="ghost" (click)="copy(install, 'install')"><app-icon [name]="copied() === 'install' ? 'check' : 'copy'" />{{ copied() === 'install' ? 'Copied' : 'Copy' }}</button>
     </div>
     <p class="hint">It shows what it will install and asks before each part.</p>
   </div>
 
   <div class="step">
-    <h2><span class="num">2</span> Get your token</h2>
+    <h2><span class="num">2</span> <app-icon name="key" />Get your token</h2>
 
     <div class="card">
       @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
@@ -26,10 +26,10 @@
       @switch (view()) {
         @case ('signin') {
           <form (ngSubmit)="signin()">
-            <h3>Sign in</h3>
+            <h3><app-icon name="login" />Sign in</h3>
             <label>Email <input name="email" type="email" [(ngModel)]="email" required autocomplete="email"></label>
             <label>Password <input name="password" type="password" [(ngModel)]="password" required autocomplete="current-password"></label>
-            <button type="submit" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
+            <button type="submit" [disabled]="busy()"><app-icon name="login" />{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
             <p class="links">
               <a href="" (click)="$event.preventDefault(); go('forgot')">Forgot password?</a>
               · New here? <a href="" (click)="$event.preventDefault(); go('signup')">Create an account</a>
@@ -38,46 +38,46 @@
         }
         @case ('signup') {
           <form (ngSubmit)="signup()">
-            <h3>Create an account</h3>
+            <h3><app-icon name="user" />Create an account</h3>
             <label>Name <input name="name" [(ngModel)]="name" autocomplete="name"></label>
             <label>Email <input name="email" type="email" [(ngModel)]="email" required autocomplete="email"></label>
             <label>Password <span class="hint">(at least 8 characters)</span>
               <input name="password" type="password" [(ngModel)]="password" required minlength="8" autocomplete="new-password"></label>
-            <button type="submit" [disabled]="busy()">{{ busy() ? 'Sending code…' : 'Create account' }}</button>
+            <button type="submit" [disabled]="busy()"><app-icon name="user" />{{ busy() ? 'Sending code…' : 'Create account' }}</button>
             <p class="links">Have an account? <a href="" (click)="$event.preventDefault(); go('signin')">Sign in</a></p>
           </form>
         }
         @case ('verify') {
           <form (ngSubmit)="verify()">
-            <h3>Confirm your email</h3>
+            <h3><app-icon name="mail" />Confirm your email</h3>
             <label>6-digit code from the email
               <input name="code" class="code" [(ngModel)]="code" required inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
-            <button type="submit" [disabled]="busy()">{{ busy() ? 'Checking…' : 'Confirm' }}</button>
+            <button type="submit" [disabled]="busy()"><app-icon name="check" />{{ busy() ? 'Checking…' : 'Confirm' }}</button>
             <p class="links">
               No email? Check spam, or <a href="" (click)="$event.preventDefault(); resend()">send a new code</a>
-              · <a href="" (click)="$event.preventDefault(); go('signin')">Back to sign in</a>
+              · <a href="" (click)="$event.preventDefault(); go('signin')"><app-icon name="back" />Back to sign in</a>
             </p>
           </form>
         }
         @case ('forgot') {
           <form (ngSubmit)="forgot()">
-            <h3>Reset your password</h3>
+            <h3><app-icon name="key" />Reset your password</h3>
             <label>Email <input name="email" type="email" [(ngModel)]="email" required autocomplete="email"></label>
-            <button type="submit" [disabled]="busy()">{{ busy() ? 'Sending code…' : 'Send reset code' }}</button>
-            <p class="links"><a href="" (click)="$event.preventDefault(); go('signin')">Back to sign in</a></p>
+            <button type="submit" [disabled]="busy()"><app-icon name="send" />{{ busy() ? 'Sending code…' : 'Send reset code' }}</button>
+            <p class="links"><a href="" (click)="$event.preventDefault(); go('signin')"><app-icon name="back" />Back to sign in</a></p>
           </form>
         }
         @case ('reset') {
           <form (ngSubmit)="reset()">
-            <h3>Choose a new password</h3>
+            <h3><app-icon name="key" />Choose a new password</h3>
             <label>6-digit code from the email
               <input name="code" class="code" [(ngModel)]="code" required inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
             <label>New password <span class="hint">(at least 8 characters)</span>
               <input name="password" type="password" [(ngModel)]="password" required minlength="8" autocomplete="new-password"></label>
-            <button type="submit" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Save new password' }}</button>
+            <button type="submit" [disabled]="busy()"><app-icon name="save" />{{ busy() ? 'Saving…' : 'Save new password' }}</button>
             <p class="links">
               <a href="" (click)="$event.preventDefault(); forgot()">Send a new code</a>
-              · <a href="" (click)="$event.preventDefault(); go('signin')">Back to sign in</a>
+              · <a href="" (click)="$event.preventDefault(); go('signin')"><app-icon name="back" />Back to sign in</a>
             </p>
           </form>
         }
@@ -88,7 +88,7 @@
                 <strong>{{ a.name || a.email }}</strong>
                 @if (a.name) { <span class="hint">{{ a.email }}</span> }
               </div>
-              <button type="button" class="ghost" (click)="signout()">Sign out</button>
+              <button type="button" class="ghost" (click)="signout()"><app-icon name="logout" />Sign out</button>
             </div>
             @if (!a.approved) {
               <p class="pending" role="status"><strong>Waiting for approval.</strong> An administrator checks every new
@@ -101,14 +101,14 @@
                 <p><strong>{{ t.name }}</strong>: copy it now. For your safety it is shown only once.</p>
                 <div class="cmd">
                   <code>{{ t.token }}</code>
-                  <button type="button" class="ghost" (click)="copy(t.token, 'token')">{{ copied() === 'token' ? 'Copied' : 'Copy' }}</button>
+                  <button type="button" class="ghost" (click)="copy(t.token, 'token')"><app-icon [name]="copied() === 'token' ? 'check' : 'copy'" />{{ copied() === 'token' ? 'Copied' : 'Copy' }}</button>
                 </div>
                 <p class="hint">Paste it when <code>shell-agent</code> asks. Keep it private, like a password.</p>
-                <button type="button" class="ghost" (click)="newToken.set(null)">Done, I copied it</button>
+                <button type="button" class="ghost" (click)="newToken.set(null)"><app-icon name="check" />Done, I copied it</button>
               </div>
             }
 
-            <h3>Your tokens</h3>
+            <h3><app-icon name="key" />Your tokens</h3>
             <p class="hint">One token per computer. Tokens are stored only as a fingerprint, so they can't be
               shown again: if you lost one, delete it and create a new one.</p>
             @if (tokens().length) {
@@ -123,10 +123,10 @@
                       <td>{{ t.last_used_at ? (t.last_used_at | date: 'medium') : 'never' }}</td>
                       <td class="actions">
                         @if (confirmDelete() === t.id) {
-                          <button type="button" class="danger" [disabled]="busy()" (click)="deleteToken(t)">Delete</button>
-                          <button type="button" class="ghost" (click)="confirmDelete.set(null)">Keep</button>
+                          <button type="button" class="danger" [disabled]="busy()" (click)="deleteToken(t)"><app-icon name="trash" />Delete</button>
+                          <button type="button" class="ghost" (click)="confirmDelete.set(null)"><app-icon name="close" />Keep</button>
                         } @else {
-                          <button type="button" class="ghost" (click)="deleteToken(t)">Delete</button>
+                          <button type="button" class="ghost" (click)="deleteToken(t)"><app-icon name="trash" />Delete</button>
                         }
                       </td>
                     </tr>
@@ -144,7 +144,7 @@
               <form class="new-token" (ngSubmit)="createToken()">
                 <label>Name <span class="hint">(e.g. Laptop, optional)</span>
                   <input name="tokenName" [(ngModel)]="tokenName" maxlength="64"></label>
-                <button type="submit" [disabled]="busy()">{{ busy() ? 'Creating…' : 'Create token' }}</button>
+                <button type="submit" [disabled]="busy()"><app-icon name="plus" />{{ busy() ? 'Creating…' : 'Create token' }}</button>
               </form>
             } @else {
               <p class="hint">You have the maximum of {{ maxTokens() }} tokens. Delete one to create another.</p>
@@ -156,7 +156,7 @@
   </div>
 
   <div class="step">
-    <h2><span class="num">3</span> Start</h2>
+    <h2><span class="num">3</span> <app-icon name="start" />Start</h2>
     <div class="cmd"><code>shell-agent</code></div>
     <p class="hint">On first start it asks for your token. Changing files and running commands always ask you first.</p>
   </div>

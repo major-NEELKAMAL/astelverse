@@ -5,34 +5,34 @@
 
   @if (!signedIn()) {
     <form class="card signin" (ngSubmit)="signin()">
-      <h3>Administrator sign-in</h3>
+      <h3><app-icon name="key" />Administrator sign-in</h3>
       <label>Email <input name="email" type="email" [(ngModel)]="email" required autocomplete="username"></label>
       <label>Password <input name="password" type="password" [(ngModel)]="password" required autocomplete="current-password"></label>
-      <button type="submit" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
+      <button type="submit" [disabled]="busy()"><app-icon name="login" />{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
     </form>
   } @else {
     <div class="layout">
       <nav class="side" aria-label="Admin sections">
         @for (t of tabs; track t[0]) {
           <a href="" [class.on]="tab() === t[0]" (click)="$event.preventDefault(); go(t[0])"
-             [attr.aria-current]="tab() === t[0] ? 'page' : null">{{ t[1] }}
+             [attr.aria-current]="tab() === t[0] ? 'page' : null"><span><app-icon [name]="t[0]" />{{ t[1] }}</span>
             @if (t[0] === 'accounts' && (overview()?.['waiting'] || 0) > 0) { <span class="tag">{{ overview()?.['waiting'] }}</span> }</a>
         }
         <hr>
-        <button type="button" class="ghost" (click)="signout()">Sign out</button>
+        <button type="button" class="ghost" (click)="signout()"><app-icon name="logout" />Sign out</button>
         <p class="hint running">website <code>{{ websiteVersion }}</code><br>API <code>{{ apiVersion() || '…' }}</code></p>
       </nav>
 
       <div class="content">
         <button type="button" class="ghost refresh" (click)="refresh()" [disabled]="busy()"
-                [title]="'Load the ' + tabName() + ' data again'">{{ busy() ? 'Loading…' : '↻ Refresh' }}</button>
+                [title]="'Load the ' + tabName() + ' data again'"><app-icon name="refresh" />{{ busy() ? 'Loading…' : 'Refresh' }}</button>
         @switch (tab()) {
           @case ('overview') {
-            <h2>Overview</h2>
+            <h2><app-icon name="overview" />Overview</h2>
             @if (overview(); as o) {
               <div class="stats">
                 @for (s of stats; track s[0]) {
-                  <div class="stat"><strong>{{ o[s[0]] | number }}</strong><span>{{ s[1] }}</span></div>
+                  <div class="stat"><strong>{{ o[s[0]] | number }}</strong><span><app-icon [name]="s[2]" />{{ s[1] }}</span></div>
                 }
               </div>
             }
@@ -40,9 +40,9 @@
           }
           @case ('requests') {
             <h2 class="first">
-              Requests
+              <app-icon name="requests" />Requests
               @if (filterUser(); as u) {
-                <span class="hint">from {{ u.email || u.username }} · <a href="" (click)="$event.preventDefault(); showUser(null)">show everyone</a></span>
+                <span class="hint">from {{ u.email || u.username }} · <a href="" (click)="$event.preventDefault(); showUser(null)"><app-icon name="accounts" />show everyone</a></span>
               } @else { <span class="hint">newest first</span> }
             </h2>
             <div class="scroll">
@@ -68,10 +68,10 @@
             <div class="pager">
               <span class="hint">{{ reqTotal() | number }} requests · page {{ reqPage() }} of {{ reqPages() }}</span>
               <span>
-                <button type="button" class="ghost" (click)="goPage(1)" [disabled]="busy() || reqPage() <= 1">« First</button>
-                <button type="button" class="ghost" (click)="goPage(reqPage() - 1)" [disabled]="busy() || reqPage() <= 1">‹ Previous</button>
-                <button type="button" class="ghost" (click)="goPage(reqPage() + 1)" [disabled]="busy() || reqPage() >= reqPages()">Next ›</button>
-                <button type="button" class="ghost" (click)="goPage(reqPages())" [disabled]="busy() || reqPage() >= reqPages()">Last »</button>
+                <button type="button" class="ghost" (click)="goPage(1)" [disabled]="busy() || reqPage() <= 1"><app-icon name="first" />First</button>
+                <button type="button" class="ghost" (click)="goPage(reqPage() - 1)" [disabled]="busy() || reqPage() <= 1"><app-icon name="prev" />Previous</button>
+                <button type="button" class="ghost" (click)="goPage(reqPage() + 1)" [disabled]="busy() || reqPage() >= reqPages()">Next<app-icon name="next" [gap]="false" class="after" /></button>
+                <button type="button" class="ghost" (click)="goPage(reqPages())" [disabled]="busy() || reqPage() >= reqPages()">Last<app-icon name="last" [gap]="false" class="after" /></button>
                 <label class="inline">Rows
                   <select name="pageSize" [(ngModel)]="reqPageSize" (change)="goPage(1)">
                     @for (n of [10, 25, 50, 100]; track n) { <option [ngValue]="n">{{ n }}</option> }
@@ -82,7 +82,7 @@
 
             @if (detail(); as d) {
               <div class="card detail">
-                <div class="bar"><h3>Request #{{ d.id }}</h3><button type="button" class="ghost" (click)="detail.set(null)">Close</button></div>
+                <div class="bar"><h3><app-icon name="requests" />Request #{{ d.id }}</h3><button type="button" class="ghost" (click)="detail.set(null)"><app-icon name="close" />Close</button></div>
                 <p class="hint">{{ d.created_at | date: 'medium' }} · {{ d.status }} · {{ d.steps }} steps</p>
                 <p><strong>Asked:</strong> {{ d.text }}</p>
                 @if (d.tool_calls?.length) {
@@ -100,7 +100,7 @@
             }
           }
           @case ('accounts') {
-            <h2>Accounts</h2>
+            <h2><app-icon name="accounts" />Accounts</h2>
             <div class="scroll">
               <table>
                 <thead><tr><th>Email</th><th>Name</th><th>Joined</th><th>Last used</th><th>Tokens</th><th>Requests</th><th>Status</th><th></th></tr></thead>
@@ -116,14 +116,14 @@
                       <td [class.wait]="status(a) === 'waiting for approval'">{{ status(a) }}</td>
                       <td class="actions">
                         @if (!a.is_admin && !a.approved && a.email_verified && a.active) {
-                          <button type="button" (click)="approve(a, true)" [disabled]="busy()">Approve</button>
+                          <button type="button" (click)="approve(a, true)" [disabled]="busy()"><app-icon name="check" />Approve</button>
                         }
                         @if (!a.is_admin) {
                           @if (confirmToggle() === a.id) {
-                            <button type="button" [class.danger]="a.active" (click)="toggle(a)">{{ a.active ? 'Yes, disable' : 'Yes, enable' }}</button>
-                            <button type="button" class="ghost" (click)="confirmToggle.set(null)">Cancel</button>
+                            <button type="button" [class.danger]="a.active" (click)="toggle(a)"><app-icon [name]="a.active ? 'ban' : 'power'" />{{ a.active ? 'Yes, disable' : 'Yes, enable' }}</button>
+                            <button type="button" class="ghost" (click)="confirmToggle.set(null)"><app-icon name="close" />Cancel</button>
                           } @else {
-                            <button type="button" class="ghost" (click)="toggle(a)">{{ a.active ? 'Disable' : 'Enable' }}</button>
+                            <button type="button" class="ghost" (click)="toggle(a)"><app-icon [name]="a.active ? 'ban' : 'power'" />{{ a.active ? 'Disable' : 'Enable' }}</button>
                           }
                         }
                       </td>
@@ -135,7 +135,7 @@
 
           }
           @case ('versions') {
-            <h2>Versions <span class="hint">one row per part; terminal apps older than the terminal version must update</span></h2>
+            <h2><app-icon name="versions" />Versions <span class="hint">one row per part; terminal apps older than the terminal version must update</span></h2>
             <div class="latest">
               @for (c of components; track c) {
                 <div class="stat"><strong>{{ latest(c)?.version || '–' }}</strong><span>Latest {{ c }}</span></div>
@@ -153,12 +153,12 @@
                       <td>{{ v.updated_at | date: 'medium' }}</td>
                       <td class="actions">
                         @if (confirmDeleteVersion() === v.id) {
-                          <button type="button" class="danger" (click)="deleteVersion(v)">Yes, delete</button>
-                          <button type="button" class="ghost" (click)="confirmDeleteVersion.set(null)">Cancel</button>
+                          <button type="button" class="danger" (click)="deleteVersion(v)"><app-icon name="trash" />Yes, delete</button>
+                          <button type="button" class="ghost" (click)="confirmDeleteVersion.set(null)"><app-icon name="close" />Cancel</button>
                         } @else {
-                          <button type="button" class="ghost" (click)="editVersion(v)">Edit</button>
+                          <button type="button" class="ghost" (click)="editVersion(v)"><app-icon name="edit" />Edit</button>
                           @if (!isMain(v.component)) {
-                            <button type="button" class="ghost" (click)="deleteVersion(v)">Delete</button>
+                            <button type="button" class="ghost" (click)="deleteVersion(v)"><app-icon name="trash" />Delete</button>
                           }
                         }
                       </td>
@@ -170,10 +170,10 @@
               </table>
             </div>
             @if (editing() === null) {
-              <button type="button" class="add" (click)="newVersion()">Add or update a version</button>
+              <button type="button" class="add" (click)="newVersion()"><app-icon name="plus" />Add or update a version</button>
             } @else {
               <form class="card vform" (ngSubmit)="saveVersion()">
-                <h3>{{ editing() ? 'Change ' + vForm.component : 'Add or update a version' }}</h3>
+                <h3><app-icon [name]="editing() ? 'edit' : 'plus'" />{{ editing() ? 'Change ' + vForm.component : 'Add or update a version' }}</h3>
                 <p class="hint">A part already listed is updated, not added again. A new part name adds a row.</p>
                 <div class="row">
                   <label>Part
@@ -186,15 +186,15 @@
                 <label>What's new <span class="hint">(one point per line; terminal users see this when they update)</span>
                   <textarea name="notes" rows="4" [(ngModel)]="vForm.notes"></textarea></label>
                 <div>
-                  <button type="submit" [disabled]="busy()">{{ editing() || hasPart(vForm.component) ? 'Update' : 'Add' }}</button>
-                  <button type="button" class="ghost" (click)="editing.set(null)">Cancel</button>
+                  <button type="submit" [disabled]="busy()"><app-icon name="save" />{{ editing() || hasPart(vForm.component) ? 'Update' : 'Add' }}</button>
+                  <button type="button" class="ghost" (click)="editing.set(null)"><app-icon name="close" />Cancel</button>
                 </div>
               </form>
             }
 
           }
           @case ('models') {
-            <h2>Models <span class="hint">which LLMs are set up, and how each model did in the last {{ modelDays }} days</span></h2>
+            <h2><app-icon name="models" />Models <span class="hint">which LLMs are set up, and how each model did in the last {{ modelDays }} days</span></h2>
             <div class="latest">
               @for (c of configured(); track c.provider) {
                 <div class="stat" [class.off]="!c.ready">
@@ -239,23 +239,23 @@
 
           }
           @case ('logs') {
-            <h2>Logs <span class="hint">what the agent did, newest first (the server's agent log)</span></h2>
+            <h2><app-icon name="logs" />Logs <span class="hint">what the agent did, newest first (the server's agent log)</span></h2>
             <form class="logbar" (ngSubmit)="showLogs()">
-              <label>Day
+              <label><span><app-icon name="clock" />Day</span>
                 <select name="day" [(ngModel)]="logFilter.day" (change)="showLogs()">
                   @for (d of logDays(); track d) { <option [value]="d">{{ d }}</option> }
                 </select>
               </label>
-              <label>Show
+              <label><span><app-icon name="filter" />Show</span>
                 <select name="event" [(ngModel)]="logFilter.event" (change)="showLogs()">
                   <option value="">everything</option>
                   <option value="problems">problems only</option>
                   @for (t of logTypes(); track t) { <option [value]="t">{{ t }}</option> }
                 </select>
               </label>
-              <label>Conversation <input name="session" [(ngModel)]="logFilter.session" placeholder="id"></label>
-              <label>Search <input name="q" [(ngModel)]="logFilter.q" placeholder="text"></label>
-              <button type="submit" [disabled]="busy()">Show</button>
+              <label><span><app-icon name="requests" />Conversation</span> <input name="session" [(ngModel)]="logFilter.session" placeholder="id"></label>
+              <label><span><app-icon name="search" />Search</span> <input name="q" [(ngModel)]="logFilter.q" placeholder="text"></label>
+              <button type="submit" [disabled]="busy()"><app-icon name="search" />Show</button>
             </form>
             <div class="scroll logs">
               <table>
@@ -279,10 +279,10 @@
               </table>
             </div>
             @if (logMore() !== null) {
-              <button type="button" class="add ghost" (click)="showLogs(true)" [disabled]="busy()">Load older</button>
+              <button type="button" class="add ghost" (click)="showLogs(true)" [disabled]="busy()"><app-icon name="older" />Load older</button>
             }
             @if (logFilter.session) {
-              <button type="button" class="add ghost" (click)="logsBy('')">Show all conversations</button>
+              <button type="button" class="add ghost" (click)="logsBy('')"><app-icon name="close" />Show all conversations</button>
             }
 
           }

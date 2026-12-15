@@ -80,3 +80,8 @@ tr.problem td { color: #b42318; }
 .content { position: relative; }
 .content > .refresh { position: absolute; top: 0; right: 0; }
 .content h2 { padding-right: 120px; }
+button { display: inline-flex; align-items: center; }
+app-icon.after { margin-left: .45em; }
+.side a > span { display: inline-flex; align-items: center; }
+.logbar label > span { display: inline-flex; align-items: center; }
+h2 > app-icon.gap { margin-right: -4px; }

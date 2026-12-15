@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { IconComponent } from '../../icon.component';
 
 /** The Shell Agent server (shell-agent-api); a local one while developing with `ng serve`. */
 const API = location.hostname === 'localhost' ? 'http://127.0.0.1:8000' : 'https://api.astelverse.com';
@@ -36,7 +37,7 @@ interface Account {
 @Component({
   selector: 'app-shell-agent',
   standalone: true,
-  imports: [FormsModule, DatePipe],
+  imports: [FormsModule, DatePipe, IconComponent],
   templateUrl: './shell-agent.component.html',
   styleUrl: './shell-agent.component.css',
 })
