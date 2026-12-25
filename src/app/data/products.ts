@@ -46,14 +46,6 @@ export const PRODUCTS: Product[] = [
     description: 'Free online tools for images, pictures and videos: crop, resize to 20 KB / 50 KB / 100 KB, watermark, convert, combine images or turn them into a PDF, and cut or merge videos. Plus text compare and developer tools.',
   },
   {
-    name: 'Car AI Mechanic',
-    icon: 'wrench',
-    color: '#2F7DA8',
-    url: 'https://www.caraimechanic.com',
-    linkText: 'caraimechanic.com',
-    description: "Coming soon. Mechanic-reviewed car care guides for your exact model, with a route to a verified mechanic when a job isn't right for home.",
-  },
-  {
     name: 'CookFoodGuru',
     icon: 'pot',
     color: '#4D8B31',
